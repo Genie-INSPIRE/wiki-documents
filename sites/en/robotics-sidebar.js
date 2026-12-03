@@ -242,6 +242,7 @@ const sidebars = {
         `${K}/Lerobot/SOARM101_XIAO_MicroROS_Wireless_Teleoperation`,
         `${K}/Lerobot/Fine_tune_GR00T_N1.5_for_LeRobot_SO_Arm_and_Deploy_on_Jetson_Thor`,
         `${K}/Lerobot/SOARM101_Isaac_Sim_DLI`,
+        `${K}/Lerobot/DeepMind`,
       ],
     },
   ],
@@ -267,6 +268,7 @@ const sidebars = {
   ReachyMiniSidebar: [
     backToRobotics(),
     { type: 'doc', id: `${K}/ReachyMini/ReachyMini_Getting_Started`, label: 'Getting Started' },
+    { type: 'doc', id: `${K}/ReachyMini/faq/reachymini_troubleshooting`, label: 'FAQ and Self-Check Guide' },
     {
       type: 'category',
       label: 'Development Cases',
