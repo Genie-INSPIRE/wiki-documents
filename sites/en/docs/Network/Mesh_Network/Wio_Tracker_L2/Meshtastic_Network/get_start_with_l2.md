@@ -11,7 +11,7 @@ last_update:
   date: 11/26/2026
   author: Advent Jiang
 createdAt: '2025-06-17'
-updatedAt: '2026-11-26'
+updatedAt: '2026-12-09'
 url: https://wiki.seeedstudio.com/get_started_with_meshtastic_wio_tracker_l2/
 ---
 
@@ -41,7 +41,9 @@ Switch on the device, click `Enter DFU Mode`, there will be a serial port named 
 
 <p style={{textAlign: 'center'}}><img src="https://files.seeedstudio.com/wiki/SenseCAP/Wio_Tracker_L2/StartFlash.png" alt="pir" width={800} height="auto" /></p>
 
-And then click "Flash". Don't forget to tick "Full Erase and Install" if you want to cover previous firmware.
+Click **Flash** to begin. Selecting **Full Erase and Install** also clears the settings and channels saved on the device.
+
+If an update fails and the L2 stops responding, follow the [USB recovery steps](#screen-stays-black-after-flashing-the-firmware).
 
 ## Get Started
 
@@ -561,15 +563,23 @@ You need to perform a flash erase, and the re-flash the latest firmware.
 
 ### Screen stays black after flashing the firmware
 
-**Description**
+If the flasher has finished or reported an error and the screen stays black, press **RST** once (on the right side, below the microSD slot). If Meshtastic starts, recovery is complete.
 
-- After flashing the firmware, the device cannot boot normally and the screen stays black.
+If the L2 still does not start, use USB download mode to reinstall the firmware.
 
-**Troubleshoot**
+1. Slide the power switch to **OFF**. Connect the L2 directly to your computer with a USB-C data cable.
+2. Press and hold **U/B** (the button just below the power switch). Keep it held as you slide the switch to **ON**. Wait about two seconds, then release **U/B**.
 
-- Step 1. Press the `RST` button once to reset the device. In most cases, the screen will light up after the reset.
+   <p style={{textAlign: 'center'}}>
+     <a href="https://files.seeedstudio.com/l2-pro-games/L2_USB_Recovery.gif">
+       <img src="https://files.seeedstudio.com/l2-pro-games/L2_USB_Recovery.gif" alt="Holding the U/B button while sliding the Wio Tracker L2 power switch to ON, then releasing U/B." width={270} height={480} loading="lazy" />
+     </a>
+   </p>
 
-- Step 2. If the screen still does not light up, try flashing the factory firmware or Meshtastic `2.8.2 beta` first, and then re-flash the firmware you need.
+3. The screen stays black in download mode. Open the [Meshtastic Web Flasher](https://flasher.meshtastic.org/) in desktop Chrome or Edge, select **Seeed Wio Tracker L2**, choose the firmware version, and click **Flash**. Select the L2's USB serial port when prompted. If no port appears, try another USB data cable or USB port and repeat steps 1 and 2.
+4. Keep the USB cable connected until the flasher reports that installation is complete. With **U/B** released, press **RST** once to start Meshtastic.
+
+If the L2 still shows a black screen after a successful flash, try the L2 factory firmware or Meshtastic `2.8.2 beta` first, then flash the version you need.
 
 ### Factory Reset
 
@@ -651,6 +661,14 @@ After the key regeneration, other device needs to reconnect with the node. So it
 - **RSSI** is determined jointly by the device and its surrounding environment. Normal device usually operates above -110 dBm. Device with an RSSI lower than -115 dBm is considered to have poor performance.
 
       To achieve the best signal effect, please use the device in an open, unobstructed area with minimal interference for use.
+
+### Why do messages get through in only one direction?
+
+If you regularly receive messages from another node but your replies rarely reach it, you may have an **asymmetric link**. For example, a high-power node may reach you even when your reply is too weak for it to pick up. Interference near that node can also mask your reply. One missed message alone does not indicate a hardware fault.
+
+1. Check that both radios use the same region, modem preset and frequency slot. For a channel test, match the channel name and key.
+2. In an open area at short range, take turns sending a few numbered messages on that channel. Check which numbers actually arrived at each end. A broadcast acknowledgment may just mean another node relayed the message.
+3. Repeat at the original distance. If only one direction becomes unreliable, raise the antennas or move the receiving node away from nearby transmitters and try again.
 
 ### Battery Mapping
 

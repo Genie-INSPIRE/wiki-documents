@@ -74,6 +74,9 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
         <a className="step-card" href="/cn/rebot_arm_b601_rs_isaacsim/"><span className="step-index">6</span><div><b>reBot-RS 与 Isaac Sim</b></div></a>
         <a className="step-card" href="/cn/rebot_arm_b601_rs_web_simulator_developer_guide/"><span className="step-index">7</span><div><b>reBot-RS Web控制系统：真机与 MuJoCo</b></div></a>
         <a className="step-card" href="/cn/wrc_demo_tutorial/"><span className="step-index">8</span><div><b>reBot-RS 与 Agent Claw</b></div></a>
+        <a className="step-card" href="/cn/rebot_arm_b601_rs_ping_pong/"><span className="step-index">9</span><div><b>reBot-RS 乒乓球</b></div></a>
+        <a className="step-card" href="/cn/rebot_arm_b601_rs_parameter_identification/"><span className="step-index">10</span><div><b>reBot-RS 参数辨识与动力学控制</b></div></a>
+        <a className="step-card" href="/cn/rebot_arm_b601_rs_policyik/"><span className="step-index">11</span><div><b>reBot-RS 与 PolicyIK 逆运动学控制</b></div></a>
       </div>
     </div>
     <div className="learning-group">
@@ -119,6 +122,9 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
         <a className="step-card" href="/cn/rebot_arm_b601_dm_isaacsim/"><span className="step-index">4</span><div><b>reBot-DM 与 Isaac Sim</b></div></a>
         <a className="step-card" href="/cn/rebot_arm_b601_dm_web_simulator_developer_guide/"><span className="step-index">5</span><div><b>reBot-DM Web控制系统：真机与 MuJoCo</b></div></a>
         <a className="step-card" href="/cn/rebot_b601_dm_holoscan_gravity_compensation/"><span className="step-index">6</span><div><b>reBot-DM Holoscan5 重力补偿</b></div></a>
+        <a className="step-card" href="/cn/rebot_arm_b601_dm_parameter_identification/"><span className="step-index">7</span><div><b>reBot-DM 参数辨识与动力学控制</b></div></a>
+        <a className="step-card" href="/cn/rebot_arm_b601_dm_policyik/"><span className="step-index">8</span><div><b>reBot-DM 与 PolicyIK 逆运动学控制</b></div></a>
+        <a className="step-card" href="/cn/rebot_arm_b601_dm_ping_pong/"><span className="step-index">9</span><div><b>reBot-DM 乒乓球</b></div></a>
       </div>
     </div>
     <div className="learning-group">
@@ -151,11 +157,11 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
     <div className="learning-group">
       <h4>快速上手与 SDK</h4>
       <div className="learning-steps">
-        <a className="step-card" href="/cn/rebot_t701_ht_getting_started/"><span className="step-index" aria-hidden="true">→</span><b>快速开始</b></a>
-        <a className="step-card" href="/cn/rebot_t701_ht_control_mit/"><span className="step-index" aria-hidden="true">→</span><b>MIT 控制 SDK</b></a>
-        <a className="step-card" href="/cn/rebot_t701_ht_pinocchio/"><span className="step-index" aria-hidden="true">→</span><b>Pinocchio</b></a>
-        <a className="step-card" href="/cn/rebot_t701_ht_ros2/"><span className="step-index" aria-hidden="true">→</span><b>ROS 2 SDK</b></a>
-        <a className="step-card" href="/cn/rebot_t701_ht_vr/"><span className="step-index" aria-hidden="true">→</span><b>VR 遥操作</b></a>
+        <a className="step-card" href="/cn/rebot_t701_ht_getting_started/"><span className="step-index">1</span><b>快速开始</b></a>
+        <a className="step-card" href="/cn/rebot_t701_ht_control_mit/"><span className="step-index">2</span><b>MIT 控制 SDK</b></a>
+        <a className="step-card" href="/cn/rebot_t701_ht_pinocchio/"><span className="step-index">3</span><b>Pinocchio</b></a>
+        <a className="step-card" href="/cn/rebot_t701_ht_ros2/"><span className="step-index">4</span><b>ROS 2 SDK</b></a>
+        <a className="step-card" href="/cn/rebot_t701_ht_vr/"><span className="step-index">5</span><b>VR 遥操作</b></a>
       </div>
     </div>
     <div className="learning-group">
@@ -339,6 +345,28 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
   </section>
 
     </RotatingProductShowcase>
+  </section>
+
+  <section id="rebot-rs-navigation" className="section-block">
+    <div className="section-title-row">
+      <h2>reBot 文档导航图</h2>
+      <a href="https://welt-liu.github.io/rebot-rs-navigation/" target="_blank" rel="noopener noreferrer">
+        在新标签页打开导航图 ↗
+      </a>
+    </div>
+    <iframe
+      src="https://welt-liu.github.io/rebot-rs-navigation/?theme=auto"
+      title="reBot 交互式文档导航图"
+      loading="lazy"
+      allowFullScreen
+      style={{
+        display: 'block',
+        width: '100%',
+        height: 'clamp(620px, 80vh, 820px)',
+        border: '1px solid var(--ifm-color-emphasis-300)',
+        borderRadius: '12px',
+      }}
+    />
   </section>
 
   <section id="actuators" className="section-block compact-section">

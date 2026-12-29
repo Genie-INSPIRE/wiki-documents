@@ -1,8 +1,8 @@
 ---
-title: reBot Arm T701 HT ROS 2 SDK
-sidebar_label: ROS 2 SDK
+title: SDK de ROS 2 para reBot Arm T701 HT
+sidebar_label: SDK de ROS 2
 toc_max_heading_level: 2
-description: Instala el T701-HT ROS 2 SDK en Ubuntu 22.04 con ROS 2 Humble, usa RViz2 y ejemplos de simulación cinemática o de hardware, y controla los brazos mediante topics, servicios y una acción de trayectoria.
+description: Instala el SDK de ROS 2 para T701 HT en Ubuntu 22.04 con ROS 2 Humble, mueve el brazo izquierdo simulado en RViz2 y, después, conecta el robot, lee la retroalimentación y controla las articulaciones y la pinza.
 keywords:
   - reBot
   - T701 HT
@@ -11,31 +11,24 @@ keywords:
   - RViz2
   - QP IK
 slug: /rebot_t701_ht_ros2
+image: https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/rviz_overview.png
 translation:
   skip: [zh-CN]
 last_update:
-  date: 11/24/2026
+  date: 12/22/2026
   author: liujunjie
+createdAt: '2026-11-27'
+url: https://wiki.seeedstudio.com/es/rebot_t701_ht_ros2/
+updatedAt: '2026-12-22'
 ---
 
-import '/src/css/rebot-wiki-style.css';
 import GitHubStarButton from '@site/src/components/robotics/GitHubStarButton';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# reBot Arm T701 HT ROS 2 SDK
+# SDK de ROS 2 para reBot Arm T701 HT
 
-<div className="rebot-page">
-
-<div align="center">
-  <img
-    width={800}
-    height={586}
-    style={{ height: 'auto', aspectRatio: '800 / 586', objectFit: 'contain', backgroundColor: '#000' }}
-    src="https://files.seeedstudio.com/wiki/robotics/projects/rebot_arm/Getting_start/T701_HT/rebot-t701-ht-cover.webp"
-    alt="reBot Arm T701 HT bimanual robot"
-  />
-</div>
+El [SDK de ROS 2 para T701](https://github.com/Welt-liu/T701_ROS2_SDK) te permite visualizar el robot en RViz2 y controlar uno o ambos brazos mediante ROS 2. Empieza moviendo la primera articulación (J1) del brazo izquierdo simulado. Después, conecta el robot, lee la retroalimentación de los motores y controla la pinza.
 
 <GitHubStarButton
   owner="Welt-liu"
@@ -44,438 +37,293 @@ import TabItem from '@theme/TabItem';
   ariaLabel="Star T701-HT ROS 2 SDK on GitHub"
 />
 
-El T701-HT ROS 2 SDK proporciona control articular, trayectorias multipunto, cinemática inversa QP, control del gripper, homing y freno de amortiguación. Comienza con RViz2 y los ejemplos sin conectar un robot, luego cambia al hardware y envía comandos desde tus propios nodos de ROS 2.
+| Modo | Hardware | Movimiento al iniciar | Dominio ROS predeterminado |
+| --- | --- | --- | --- |
+| `sim` | Solo el ordenador | Habilitado | `20` |
+| `real` | Robot, placa de comunicación y fuente de alimentación | Deshabilitado hasta que lo habilites | `21` |
 
-El [repositorio del SDK](https://github.com/Welt-liu/T701_ROS2_SDK) incluye el código fuente, el modelo, ruedas de dependencias y READMEs en chino e inglés. Ejecuta todos los comandos de esta página desde el **directorio raíz `T701_ROS2_SDK`** que contiene `start.sh`.
+## Instalar el SDK
 
-:::note[Instalar por separado del Python SDK]
-
-Este capítulo usa Python 3.10 del sistema y el `.venv` del SDK; no necesitas activar el entorno Conda `t701-ht` del Inicio Rápido. Ejecuta solo un SDK contra una placa de comunicación a la vez. Las páginas existentes de [Pinocchio](https://wiki.seeedstudio.com/es/rebot_t701_ht_pinocchio/) y [Teleoperación VR](https://wiki.seeedstudio.com/es/rebot_t701_ht_vr/) describen ejemplos del Python SDK. Este paquete de ROS 2 no incluye un receptor de entrada VR, MoveIt, un plugin de `ros2_control` ni simulación física en Gazebo.
-
-:::
-
-<section className="section-card">
-
-## Instalar y compilar
-
-### Instalar dependencias del sistema
-
-| Elemento de entorno | Requisito |
-| --- | --- |
-| Sistema operativo | Ubuntu 22.04 |
-| Versión de ROS | ROS 2 Humble |
-| Python | Python 3.10 del sistema con el `.venv` del SDK |
-| Arquitectura del procesador | Linux x86_64 o ARM64 |
-| Bibliotecas de modelo y numéricas | Pinocchio y FCL desde apt, más NumPy 1.x; requerido tanto para simulación como para hardware |
-
-Configura el repositorio de ROS usando las [instrucciones oficiales de instalación de ROS 2 Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html), luego instala las dependencias:
+Usa **Ubuntu 22.04, ROS 2 Humble y Python 3.10 del sistema**. Configura los repositorios de paquetes siguiendo la [guía de instalación de ROS 2 Humble](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html). Abre una terminal Bash con Conda desactivado e instala las dependencias.
 
 ```bash
 sudo apt update
-sudo apt install python3-venv python3-pip python3-pytest \
+sudo apt install git python3-venv python3-pip python3-pytest \
   python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml \
   python3-jinja2 python3-joblib \
   ros-humble-desktop ros-humble-control-msgs ros-humble-diagnostic-msgs \
   ros-humble-pinocchio ros-humble-hpp-fcl
 ```
 
-Pinocchio y FCL proporcionan cinemática, cálculo de gravedad y comprobaciones de colisión de mallas. Tanto la simulación como el hardware los necesitan. Usa las bibliotecas de modelo de apt y NumPy 1.x descritos aquí en lugar de reutilizar el entorno Conda del Python SDK.
-
-### Obtener el SDK
+Clona el repositorio y compila ambos paquetes de ROS 2. La opción `--system-site-packages` da al entorno virtual acceso a ROS 2, Pinocchio y FCL.
 
 ```bash
 git clone https://github.com/Welt-liu/T701_ROS2_SDK.git
 cd T701_ROS2_SDK
-```
-
-### Crear el entorno y compilar
-
-```bash
 python3.10 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install \
   'numpy>=1.23,<2' 'scipy>=1.9,<2' 'PyYAML>=6,<7' 'osqp>=1,<2' pytest
 ./build.sh
 ```
 
-`build.sh` y `start.sh` cargan ROS 2 Humble y este workspace. Después de la configuración inicial, usa `start.sh` para la operación diaria. Vuelve a crear `.venv` y recompila después de mover el directorio o copiarlo a otro ordenador. La simulación no necesita el motor SDK; consulta la pestaña **Connect hardware** más abajo para su instalación.
+Cuando veas `Build complete`, abre dos terminales en el directorio que contiene `start.sh`. **Ejecuta el controlador en la terminal A y envía comandos desde la terminal B.** El script carga el espacio de trabajo de ROS 2 por ti.
 
-</section>
+## Mover el brazo izquierdo en RViz2
 
-<section className="section-card">
-
-## Elegir un modo de ejecución
-
-| Comparación | Simulación `sim` | Hardware `real` |
-| --- | --- | --- |
-| Conexión del robot | No se necesita robot ni placa de comunicación | Alimenta el robot y conecta la placa de comunicación |
-| Motor SDK | No requerido | Instala la rueda para la arquitectura de tu ordenador |
-| Movimiento habilitado al inicio | Habilitado automáticamente | Deshabilitado por defecto; comprueba la realimentación antes de habilitarlo |
-| Dominio de comunicación por defecto | `20` | `21` |
-
-Abre dos terminales: **mantén el driver ejecutándose en la terminal A y ejecuta los ejemplos en la terminal B**. Ambas terminales deben estar en la raíz del SDK y usar el mismo prefijo `sim` o `real`. Elige los ejemplos que necesites y ejecuta uno a la vez.
-
-<Tabs defaultValue="sim" groupId="t701-ros2-mode">
-<TabItem value="sim" label="Simulación y RViz2">
-
-No se requiere conexión con el robot. La simulación actualiza los estados articulares a partir de los comandos para mostrar el modelo y practicar la interfaz ROS. No simula dinámica, contacto ni caída bajo la gravedad.
-
-### Terminal A: iniciar la simulación
+Puedes ejecutar la simulación sin el robot ni la biblioteca de motores. Inicia el brazo izquierdo con los dedos móviles V2 en la **terminal A** y déjalo en ejecución.
 
 ```bash
-./start.sh sim arms:=dual
+./start.sh sim arms:=left gripper_model:=true
 ```
 
-Mantén esta terminal en ejecución. Establece el Fixed Frame de RViz2 en `base_link`; el modelo debería actualizarse durante los ejemplos. Para usar un solo brazo, cierra el driver actual y reemplaza `arms:=dual` por `arms:=left` o `arms:=right`.
+Busca `SIMULATION` en la terminal. En RViz2, establece **Fixed Frame** en `base_link`. En un ordenador sin interfaz gráfica, añade `rviz:=false` al comando de lanzamiento y sigue las posiciones de las articulaciones en la terminal.
 
-### Terminal B: leer el estado
+![Modelo T701 HT y sistemas de coordenadas en RViz2](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/rviz_overview.png)
+
+En la **terminal B**, lee los ángulos de las siete articulaciones del brazo izquierdo. Después, mueve J1 `0.05 rad` (unos 3°) y devuélvela a su posición inicial.
 
 ```bash
-./start.sh sim demo --mode state --duration 5
+./start.sh sim demo --mode state --duration 3
+./start.sh sim demo --mode joint --duration 5 --amplitude 0.05
 ```
 
-Lee una vez la posición articular, velocidad, par y la pose de la herramienta izquierda:
+Busca un valor cercano a `left_joint1=0.0500` en `Measured peaks`. La unidad es el radián. La demostración muestra `Home reached` cuando finaliza el retorno a la posición inicial. El controlador deshabilita el movimiento después de ese retorno.
 
-```bash
-./start.sh sim topic echo /t701_ht/motor_states --once
-./start.sh sim topic echo /t701_ht/left_tool_pose --once
-```
+Para permanecer en la simulación, deja la terminal A en ejecución y pasa a [Más ejemplos de movimiento](#más-ejemplos-de-movimiento). La simulación actualiza las posiciones de las articulaciones sin modelar el contacto, las fuerzas de agarre ni las caídas por gravedad.
 
-### Terminal B: ejecutar ejemplos de movimiento
+## Conectar el robot
 
-| Ejemplo | Comportamiento esperado | Parámetros y selección de brazo |
-| --- | --- | --- |
-| Movimiento articular | J1 de cada brazo seleccionado se mueve adelante y atrás desde su posición actual | Amplitud de `0.10 rad` durante `5 s` |
-| Trayectoria multipunto | Ejecuta cuatro pequeños segmentos de trayectoria desde la posición actual | Tiempo de movimiento de `8 s` |
-| Cinemática inversa QP | Genera un objetivo de herramienta cercano desde la pose actual, lo resuelve y comprueba la llegada medida | El ejemplo usa el brazo izquierdo; usa `--side right` con el brazo derecho o con ambos brazos seleccionados por el driver |
-| Control del gripper (actualmente sin efecto visible) | Solo establece un objetivo simulado interno. El modelo actual no muestra el movimiento de los dedos, por lo que no se puede verificar la apertura ni el agarre | Objetivo izquierdo `0.4 rad`, observado durante `5 s` por defecto; usa `--side right` para el gripper derecho |
+Pulsa `Ctrl+C` en la terminal A para salir de la simulación. Sigue la [guía de introducción](https://wiki.seeedstudio.com/es/rebot_t701_ht_getting_started/) para montar y cablear el robot y verificar sus posiciones cero. Usa la versión 6.0.0 o posterior del firmware de la placa de comunicación. Cierra cualquier otro programa que utilice la placa.
 
-Cada bloque de comandos a continuación ejecuta un ejemplo.
+:::warning[Antes de encender]
 
-**Movimiento articular**
+Asegura la base, retira la carga útil y vacía las pinzas. Mantente fuera del alcance del robot y asegúrate de que la parada de emergencia física esté accesible. Comprueba que haya espacio libre respecto a la mesa, los cables y el otro brazo durante todo el movimiento, el retorno a la posición inicial y cualquier caída si se pierde el par de retención.
 
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode joint --duration 5 --amplitude 0.10
-```
-
-**Trayectoria multipunto**
-
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode trajectory --duration 8 --amplitude 0.10
-```
-
-**Cinemática inversa QP**
-
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode ik --side left
-```
-
-**Control del gripper (actualmente sin efecto visible)**
-
-:::info[Limitación actual de la simulación]
-
-El gripper se muestra como un único modelo rígido de efector final sin articulaciones de dedos separadas. Este ejemplo solo establece un objetivo simulado interno; RViz2 no muestra movimiento de apertura o cierre. Los estados articulares del brazo impresos en la terminal también omiten la posición del gripper, por lo que no pueden verificar la anchura de apertura, la llegada al objetivo ni el agarre. Esta limitación se aplica al ejemplo actual de `sim`.
+**Incluso la demostración de la pinza devuelve a la posición inicial todas las articulaciones y pinzas de los brazos seleccionados cuando finaliza normalmente.** Si el robot parte de una posición distinta de su [posición cero](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/model_zero_pose.png), el retorno a la posición inicial puede desplazarlo mucho más que la propia demostración. Limita la sesión a leer la retroalimentación si no estás seguro de que haya espacio libre.
 
 :::
 
+### Instalar la biblioteca de motores
+
+Ejecuta `uname -m` para comprobar la arquitectura del ordenador. En `x86_64`, instala el paquete HighTorque 6.1.1 corregido que se incluye con el SDK.
+
 ```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode gripper --side left --gripper 0.4
+.venv/bin/python -m pip install --no-index --no-deps hardware_wheels/hightorque_robot-6.1.1+ros2.1-cp310-cp310-linux_x86_64.whl
+.venv/bin/python -I -c 'from importlib.metadata import version; import hightorque_robot as h; print(h.__version__, version("hightorque-robot"))'
 ```
 
-Estos ejemplos de movimiento regresan a home y aplican freno de amortiguación al completarse, por lo que debes habilitar el control antes de cada nuevo ejemplo. Los valores `--duration` de articulación y trayectoria excluyen el tiempo final de homing. RViz2 no anima la apertura y cierre de los dedos individuales del gripper.
+Deberías ver `6.1.1 6.1.1+ros2.1`. El segundo número identifica la compilación con la corrección del cierre de la conexión serie.
 
-### Terminal B: volver a home y detener
+En `aarch64`, sigue las [instrucciones para ARM64](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/hardware_wheels/README.md) para recompilar la biblioteca y verificar la comunicación y el cierre. El paquete wheel de ARM64 incluido carece de esta corrección y no se ha verificado en hardware.
 
-Para solicitar un retorno a cero por separado:
+### Identificar la placa de comunicación
 
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode home
-```
+Comprueba las conexiones CAN con el [diagrama de cableado](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/board_wiring.png) y conecta la placa al ordenador mediante USB.
 
-Para detener el movimiento simulado inmediatamente y deshabilitar el control:
-
-```bash
-./start.sh sim demo --mode stop
-```
-
-</TabItem>
-<TabItem value="real" label="Conectar hardware">
-
-Sigue el [Inicio Rápido](https://wiki.seeedstudio.com/es/rebot_t701_ht_getting_started/) para montar y alimentar el robot y verificar sus posiciones cero. Este capítulo usa el directorio y la configuración separados del ROS 2 SDK.
-
-:::warning[Primera ejecución con hardware]
-
-Asegura el robot, retira cualquier carga y despeja su rango de movimiento y la trayectoria de retorno a cero. Comienza con un solo brazo y supervisa la ejecución. Comprueba la realimentación después de iniciar el driver antes de habilitar el movimiento.
-
-:::
-
-### Instalar el motor SDK
-
-Elige un comando para la arquitectura de tu ordenador. Instálalo solo una vez.
-
-Linux x86_64, Python 3.10:
+| Brazo | Conector de la placa | Interfaz USB | Opción de lanzamiento |
+| --- | --- | --- | --- |
+| Izquierdo | CAN1 | `00` | `arms:=left` |
+| Derecho | CAN2 | `02` | `arms:=right` |
 
 ```bash
-.venv/bin/python -m pip install hardware_wheels/hightorque_robot-1.2.0-cp310-cp310-linux_x86_64.whl
-```
-
-Linux ARM64, Python 3.10:
-
-```bash
-.venv/bin/python -m pip install hardware_wheels/hightorque_robot-1.0.0-cp310-cp310-linux_aarch64.whl
-```
-
-### Comprobar el cableado y los puertos serie
-
-| Conexión | Puerto |
-| --- | --- |
-| Brazo izquierdo | CAN1 en la placa de comunicación |
-| Brazo derecho | CAN2 en la placa de comunicación |
-| Ordenador | Conexión USB a la placa de comunicación |
-
-Comprueba la identidad USB de la placa y establece `board_serial` en `src/t701_ht_description/config/serial_binding.yaml` en su número de serie real. El driver resuelve los puertos por identidad de la placa, por lo que los cambios de enumeración ACM no requieren cambios de configuración manuales.
-
-```bash
-ls -l /dev/serial/by-id/
-ls -l /dev/ttyACM*
+for port in /dev/ttyACM* /dev/ttyUSB*; do
+  [ -c "$port" ] || continue
+  udevadm info -q property -n "$port" | grep -E '^(DEVNAME|ID_VENDOR_ID|ID_MODEL_ID|ID_SERIAL_SHORT|ID_USB_INTERFACE_NUM)='
+done
 id -nG
 ```
 
-Si tu usuario no está en el grupo `dialout`, ejecuta el siguiente comando, luego cierra la sesión del escritorio e inicia sesión de nuevo:
+Busca el dispositivo con `ID_VENDOR_ID=caf1` e `ID_MODEL_ID=ffff`. Identifica los brazos mediante `ID_USB_INTERFACE_NUM`. Los nombres de los dispositivos pueden cambiar al volver a conectar la placa.
+
+Copia el `ID_SERIAL_SHORT` de la placa en el campo `board_serial` de `src/t701_ht_description/config/serial_binding.yaml`. Conserva las comillas, guarda el archivo y vuelve a compilar.
 
 ```bash
-sudo usermod -aG dialout "$USER"
+./build.sh
 ```
 
-### Terminal A: iniciar el driver de hardware
+Si `id -nG` no muestra `dialout`, ejecuta `sudo usermod -aG dialout "$USER"`, cierra la sesión y vuelve a iniciarla.
 
-Usa el brazo izquierdo para la primera ejecución:
+## Controlar el brazo izquierdo
+
+### Leer la retroalimentación de los motores
+
+Inicia el controlador del brazo izquierdo en la **terminal A**. Busca `HARDWARE` y `left`. Comprueba que el número de serie de la placa, la interfaz y la ruta del dispositivo en `V6 ports` coincidan con los del paso anterior.
 
 ```bash
 ./start.sh real arms:=left
 ```
 
-Usa `arms:=right` para el brazo derecho o `arms:=dual` para ambos. Cierra el driver actual antes de cambiar la selección de brazo. El inicio lee la realimentación con el movimiento deshabilitado por defecto; mantén la terminal A en ejecución.
-
-### Terminal B: comprobar la realimentación
+Comprueba las lecturas de las articulaciones y el estado del controlador en la **terminal B**.
 
 ```bash
-./start.sh real demo --mode state --duration 5
-./start.sh real topic echo /t701_ht/motor_states --once
+./start.sh real demo --mode state --duration 3
 ./start.sh real topic echo /diagnostics --once
 ```
 
-Comprueba la realimentación articular y los diagnósticos del brazo seleccionado antes de ejecutar un ejemplo de movimiento. Usa el ejemplo de gripper de abajo para observar la respuesta física del gripper.
+Comprueba que las lecturas de las siete articulaciones se actualicen y coincidan con el brazo físico. El motor con ID 8 controla la pinza por separado. Los ángulos iniciales pueden ser distintos de cero. El retorno a la posición inicial no modifica la calibración.
 
-### Terminal B: ejecutar ejemplos de movimiento
+En `/diagnostics`, verifica que `backend=real`, `enabled=False`, `collision_blocked=False` y que `last_error` esté vacío. Es posible que veas `WARN` mientras el movimiento esté deshabilitado. Si solo necesitas la retroalimentación, pulsa `Ctrl+C` en la terminal A para salir en este punto.
 
-| Ejemplo | Comportamiento esperado | Parámetros y selección de brazo |
-| --- | --- | --- |
-| Movimiento articular | J1 de cada brazo seleccionado se mueve adelante y atrás desde su posición actual | Amplitud de `0.10 rad` durante `5 s` |
-| Trayectoria multipunto | Ejecuta cuatro pequeños segmentos de trayectoria desde la posición actual | Tiempo de movimiento de `8 s` |
-| Cinemática inversa QP | Genera un objetivo de herramienta cercano desde la pose actual, lo resuelve y comprueba la llegada medida | El ejemplo usa el brazo izquierdo; usa `--side right` con el brazo derecho o con ambos brazos seleccionados por el driver |
-| Control del gripper | Establece un objetivo del motor del gripper y observa su respuesta | Objetivo izquierdo `0.4 rad`, observado durante `5 s` por defecto; usa `--side right` para el gripper derecho |
+### Detener el movimiento
 
-Cada bloque de comandos a continuación ejecuta un ejemplo.
-
-**Movimiento articular**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode joint --duration 5 --amplitude 0.10
-```
-
-**Trayectoria multipunto**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode trajectory --duration 8 --amplitude 0.10
-```
-
-**Cinemática inversa QP**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode ik --side left
-```
-
-**Control del efector de agarre**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode gripper --side left --gripper 0.4
-```
-
-Al finalizar, estos ejemplos de movimiento devuelven las articulaciones y efectores de agarre de todos los brazos seleccionados por el driver a cero y luego aplican freno amortiguado. Vuelve a habilitar el control antes de cada nuevo ejemplo. Los tiempos de movimiento articular y de trayectoria excluyen el homing.
-
-### Terminal B: homing y parada
-
-Para solicitar un retorno a cero por separado:
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode home
-```
-
-Para solicitar freno amortiguado del motor de inmediato y deshabilitar el control sin seguir la trayectoria de homing:
+**Si alguien está en peligro, usa inmediatamente la parada de emergencia física.** Pulsar `Ctrl+C` puede activar el retorno a la posición inicial. Durante el funcionamiento normal, usa el siguiente comando en otra terminal para detener el robot sin volver a la posición inicial.
 
 ```bash
 ./start.sh real demo --mode stop
 ```
 
-</TabItem>
-</Tabs>
+El comando `stop` requiere comunicación. Deshabilita el movimiento y solicita amortiguación. El estado `brake_requested` solo confirma que el controlador envió la solicitud. Las articulaciones aún pueden moverse por efecto de la gravedad.
 
-| Parámetro | Propósito | Rango o comportamiento |
-| --- | --- | --- |
-| `arms` | Seleccionar brazos al inicio del driver para movimiento articular, trayectorias multipunto y homing | `left`, `right` o `dual` |
-| `--side` | Seleccionar el lado de IK o del efector de agarre | `left` o `right`; el driver debe haber iniciado ese lado |
-| `--amplitude` | Amplitud de los ejemplos de articulación y trayectoria | `(0, 0.20]` rad |
-| `--gripper` | Objetivo de ángulo del motor del efector de agarre | `[-0.2, 2.2]` rad |
-| `--duration` | Tiempo de movimiento articular y de trayectoria, o tiempo de observación de estado y efector de agarre | Los tiempos de articulación y trayectoria excluyen el homing final. La IK termina según comprobaciones de llegada en lugar de esta duración |
+### Mover la primera articulación
 
-En modo de doble brazo, el movimiento articular se ejecuta en ambos brazos juntos con el signo de J1 derecho invertido. Durante el ejemplo de IK, el otro brazo mantiene su posición actual.
+:::warning[Cuándo detener las pruebas]
 
-</section>
-
-<section className="section-card">
-
-## RViz2 y operación sin cabeza
-
-<div className="image-frame">
-
-![Modelo del SDK ROS 2 T701-HT y marcos de coordenadas en RViz2](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/rviz_overview.png)
-
-</div>
-
-| Ajuste de RViz2 | Valor o acción | Propósito |
-| --- | --- | --- |
-| Fixed Frame | `base_link` | Usar la base del robot como marco de referencia de visualización |
-| TF | Enable | Mostrar marcos de coordenadas |
-| RobotModel → Collision Enabled | Enable | Mostrar mallas de colisión |
-
-El modo hardware usa retroalimentación articular medida; la simulación usa estados articulares simulados.
-
-En un ordenador sin escritorio gráfico, inicia el driver en la terminal A sin RViz2:
-
-```bash
-./start.sh sim arms:=dual rviz:=false
-```
-
-Para hardware, usa `./start.sh real arms:=left rviz:=false`. Con el driver ya en ejecución, abre RViz2 por separado en otra terminal:
-
-```bash
-./start.sh sim run rviz2 rviz2 -d src/t701_ht_ros2/config/t701_ht.rviz
-```
-
-Usa el prefijo `real` para hardware. Si GLX/OpenGL falla, cierra el driver original y reinicia con `T701_HT_SOFTWARE_RENDERING=1 ./start.sh sim` o el comando `real` correspondiente.
-
-Cuando el driver y RViz2 se ejecutan en ordenadores separados, usa el mismo modo de SDK y dominio de comunicación en ambos. Establece `export ROS_LOCALHOST_ONLY=0` antes de iniciar y permite la comunicación DDS por LAN. Inicia solo un driver.
-
-</section>
-
-<section className="section-card">
-
-## Conecta tu programa ROS 2
-
-### Interfaces comunes
-
-| Interfaz | Tipo de mensaje | Propósito |
-| --- | --- | --- |
-| `/joint_states` | `sensor_msgs/msg/JointState` | Estado en coordenadas URDF para TF y RViz2 |
-| `/t701_ht/motor_states` | `sensor_msgs/msg/JointState` | Posición, velocidad y par de las articulaciones en coordenadas de motor |
-| `/t701_ht/joint_command` | `sensor_msgs/msg/JointState` | Objetivos articulares completos para los brazos seleccionados |
-| `/t701_ht/follow_joint_trajectory` | `control_msgs/action/FollowJointTrajectory` | Trayectorias multipunto, retroalimentación, resultados y cancelación |
-| `/t701_ht/left_tool_pose`, `/t701_ht/right_tool_pose` | `geometry_msgs/msg/PoseStamped` | Posiciones medidas de la herramienta |
-| `/t701_ht/left_target_pose`, `/t701_ht/right_target_pose` | `geometry_msgs/msg/PoseStamped` | Objetivos de herramienta QP |
-| `/t701_ht/left_gripper`, `/t701_ht/right_gripper` | `std_msgs/msg/Float64` | Objetivos de ángulo del motor del efector de agarre |
-| `/t701_ht/home`, `/t701_ht/stop` | `std_srvs/srv/Trigger` | Solicitar homing o freno amortiguado inmediato |
-| `/t701_ht/set_enabled` | `std_srvs/srv/SetBool` | Habilitar o deshabilitar movimiento |
-| `/diagnostics` | `diagnostic_msgs/msg/DiagnosticArray` | Modo, estado de habilitación, objetivo activo y errores |
-
-El modo de un solo brazo crea solo las interfaces de herramienta y efector de agarre del lado seleccionado. La posición, velocidad y par del motor usan rad, rad/s y N·m; las posiciones de la herramienta usan metros.
-
-:::note[Coordenadas del motor y del modelo]
-
-Los comandos articulares usan `left_joint1` a `left_joint7` y `right_joint1` a `right_joint7`. `/joint_states` usa nombres URDF como `A_l_joint1_link` con signos de ejes ya convertidos; no lo envíes sin cambios como comando de motor. Cada comando articular debe incluir todas las articulaciones seleccionadas por el driver: 14 articulaciones en modo de doble brazo.
+Detén las pruebas si el movimiento no alcanza la posición prevista, se agota el tiempo de espera del retorno a la posición inicial, una articulación sigue moviéndose después del apagado o ves `Excursion unconfirmed`, `ik_hold` o `fault`. Guarda el primer error. Evita aumentar la amplitud o repetir el comando.
 
 :::
 
-### Envía un objetivo articular
-
-Este ejemplo requiere un **driver de simulación de brazo izquierdo**. Cierra el driver actual y luego ejecútalo en la terminal A:
+Una vez que la retroalimentación sea válida y las trayectorias de movimiento y retorno a la posición inicial estén despejadas, habilita el brazo izquierdo en la terminal B.
 
 ```bash
-./start.sh sim arms:=left
+./start.sh real demo --mode enable
 ```
 
-Envía un objetivo de siete ejes desde la terminal B. El tiempo de transición suave predeterminado es de 2 segundos:
+Comprueba que el brazo mantenga estable su posición actual antes de ejecutar un pequeño movimiento de articulación.
+
+```bash
+./start.sh real demo --mode joint --duration 5 --amplitude 0.05
+```
+
+El controlador solicita un movimiento de ida y vuelta de J1 de cinco segundos y, después, devuelve todo el brazo izquierdo y la pinza a la posición inicial. Comprueba `Measured peaks` y espera a que aparezca `Home reached`. Vuelve a leer `/diagnostics` para comprobar `home_phase=complete`, `enabled=False` y `mode=brake_requested`. Observa el brazo desde fuera de su alcance para confirmar que permanece inmóvil.
+
+## Más ejemplos de movimiento
+
+Mantén la terminal A en ejecución. En la terminal B, selecciona el modo que corresponda al controlador. Habilita el movimiento y elige un ejemplo. Vuelve a habilitar el movimiento después de cada retorno a cero.
+
+<Tabs defaultValue="sim">
+<TabItem value="sim" label="Simulación">
+
+```bash
+./start.sh sim demo --mode enable
+```
+
+**Trayectoria multipunto**
+
+J1 se mueve `0.05 rad` a cada lado de su posición inicial y regresa.
+
+```bash
+./start.sh sim demo --mode trajectory --duration 8 --amplitude 0.05
+```
+
+**Cinemática inversa (IK)**
+
+Calcula una solución para un objetivo cercano de la herramienta y observa cómo se mueve la muñeca izquierda en RViz2.
+
+```bash
+./start.sh sim demo --mode ik --side left
+```
+
+**Pinza**
+
+Establece el objetivo del motor en `0.4 rad` y observa cómo se mueven los dedos en RViz2.
+
+```bash
+./start.sh sim demo --mode gripper --side left --gripper 0.4
+```
+
+**Devolver el brazo a la posición inicial**
+
+```bash
+./start.sh sim demo --mode home
+```
+
+</TabItem>
+<TabItem value="real" label="Hardware">
+
+Continúa solo después de superar la comprobación de un solo brazo. Comprueba los diagnósticos y la trayectoria de retorno a la posición inicial antes de cada comando de habilitación. Espera a que el brazo se mantenga estable y elige uno de los siguientes ejemplos.
+
+```bash
+./start.sh real demo --mode enable
+```
+
+**Trayectoria multipunto**
+
+Comprueba que haya espacio libre en ambas direcciones y revisa los dos valores máximos medidos de J1.
+
+```bash
+./start.sh real demo --mode trajectory --duration 8 --amplitude 0.05
+```
+
+**Cinemática inversa (IK)**
+
+El controlador calcula una solución para un objetivo cercano de la herramienta y comprueba la retroalimentación medida para verificar la llegada.
+
+```bash
+./start.sh real demo --mode ik --side left
+```
+
+**Pinza sin carga**
+
+El valor `0.4` es el ángulo del motor en radianes. RViz2 estima la apertura de los dedos. Todo el brazo y la pinza vuelven a cero después de la demostración.
+
+```bash
+./start.sh real demo --mode gripper --side left --gripper 0.4
+```
+
+**Llevar el brazo a la posición inicial**
+
+Comprueba toda la trayectoria de retorno de los brazos y las pinzas seleccionados antes de llevarlos a la posición inicial.
+
+```bash
+./start.sh real demo --mode home
+```
+
+</TabItem>
+</Tabs>
+
+### Salir del controlador o cambiar de brazo
+
+Cuando termine la demostración y el robot esté estable, pulsa `Ctrl+C` en la terminal A para salir. Reinicia el controlador con `arms:=right` o `arms:=dual` en lugar de `arms:=left`. Las [pruebas de hardware de dos brazos](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/VALIDATION.md) mostraron un recorrido insuficiente de J1 y un tiempo de espera agotado al regresar a la posición inicial. Verifica la retroalimentación, el movimiento y el retorno a la posición inicial de cada brazo por separado antes de usar ambos.
+
+- Con `arms:=dual`, obtienes 14 lecturas de articulaciones. Las demostraciones de articulaciones y trayectorias mueven ambos brazos a la vez, invirtiendo el signo de J1 del brazo derecho.
+- `--side right` selecciona el brazo derecho para los comandos de cinemática inversa o de la pinza. **En el modo de dos brazos, ambos brazos y ambas pinzas siguen volviendo a cero.**
+- El modo de un solo brazo no puede comprobar el otro brazo. Las comprobaciones de colisiones en el modo de dos brazos abarcan ambos brazos, pero excluyen los dedos móviles, los cables y los obstáculos externos.
+
+## Enviar un objetivo de articulaciones mediante ROS 2
+
+Usa **solo la simulación del brazo izquierdo** para este ejemplo. Cierra cualquier otro controlador y ejecuta `./start.sh sim arms:=left gripper_model:=true` en la terminal A. Publica un objetivo completo de siete articulaciones desde la terminal B.
 
 ```bash
 ./start.sh sim demo --mode enable
 ./start.sh sim topic pub --once /t701_ht/joint_command sensor_msgs/msg/JointState \
-  '{name: [left_joint1, left_joint2, left_joint3, left_joint4, left_joint5, left_joint6, left_joint7], position: [0.10, 0, 0, 0, 0, 0, 0]}'
+  '{name: [left_joint1, left_joint2, left_joint3, left_joint4, left_joint5, left_joint6, left_joint7], position: [0.05, 0, 0, 0, 0, 0, 0]}'
 ```
 
-Los objetivos directos por tópico y las acciones de trayectoria mantienen sus puntos finales después de completarse. Ejecuta `./start.sh sim demo --mode home` cuando quieras volver a cero. Consulta los [comandos ROS estándar del SDK README](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/README_EN.md) para ejemplos completos de doble brazo, acción de trayectoria y mensajes de pose QP.
+Un comando directo mantiene la posición final. Espera unos dos segundos, comprueba que el primer valor de `position` esté cerca de `0.05` y solicita el retorno a la posición inicial.
 
-Los objetivos de pose se expresan en `base_link`, con cuaterniones normalizados en orden x, y, z, w. Solo se ejecuta una tarea de movimiento a la vez; esta interfaz no es un receptor directo para objetivos de teleoperación continua de alta frecuencia.
+```bash
+./start.sh sim topic echo /t701_ht/motor_states --once
+./start.sh sim demo --mode home
+```
 
-</section>
+La retroalimentación de los motores en `/t701_ht/motor_states` y los comandos de articulaciones usan coordenadas de motor (de `left_joint1` a `left_joint7`). RViz2 lee las coordenadas del modelo V2 (de `l_joint1` a `l_joint7`) desde `/joint_states`. Algunas direcciones de las articulaciones difieren, por lo que debes evitar enviar posiciones del modelo directamente como comandos de motor.
 
-<section className="section-card">
-
-## Parámetros de inicio y apagado
-
-| Parámetro | Predeterminado | Descripción |
-| --- | --- | --- |
-| `arms` | `dual` | `left`, `right` o `dual` |
-| `rviz` | `true` | Iniciar RViz2 |
-| `state_rate` | `50.0` | Frecuencia de control y publicación de estado, de 5 a 100 Hz |
-| `enable_on_start` | `false` | Habilitar movimiento al inicio de hardware; la simulación se habilita automáticamente |
-
-Reinicia el driver después de cambiar parámetros. Ejecutar `./start.sh` sin argumentos inicia la simulación, y los ejemplos comprueban el modo del driver.
-
-| Modo | Dominio de comunicación predeterminado | Variable de entorno para personalización |
-| --- | --- | --- |
-| Simulación | `20` | `T701_HT_SIM_DOMAIN_ID` |
-| Hardware | `21` | `T701_HT_REAL_DOMAIN_ID` |
-
-Para múltiples robots, establece valores coincidentes de variables de entorno en las terminales correspondientes. Los valores de simulación y hardware deben diferir y estar en el rango 0–232.
-
-| Disparador | Comportamiento del driver | Notas |
-| --- | --- | --- |
-| Ejemplo de articulación, trayectoria, IK o efector de agarre completado | Volver a home, aplicar freno amortiguado y luego deshabilitar movimiento | Vuelve a habilitar antes del siguiente movimiento |
-| Primer Ctrl+C en la terminal B | Solicitar que el movimiento actual termine y volver a home | Mantén la terminal A en ejecución hasta que finalicen las acciones de apagado |
-| Ctrl+C en la terminal A | Volver a home y frenar antes de salir cuando las condiciones lo permitan | El control debe estar habilitado, la retroalimentación ser válida y la trayectoria de homing comprobada |
-| Segunda interrupción | Solicitar freno amortiguado inmediato | Dejar de esperar el homing |
-| Parada o deshabilitación explícita | Solicitar freno amortiguado inmediato | No seguir la trayectoria de homing |
-| Cancelación de trayectoria | Finalizar la trayectoria original y solicitar homing | Confirma la finalización del homing a partir del estado real |
-
-Una respuesta de servicio con `success: true` significa que la solicitud fue aceptada; confirma la finalización real del homing a partir del estado articular y del diagnóstico con `mode=braked`.
-
-Las comprobaciones de geometría predeterminadas cubren autocolisión de los brazos seleccionados, colisiones con el cuerpo y colisiones entre brazos en modo de doble brazo. El modo de un solo brazo no comprueba el otro brazo. Los dedos, cables y obstáculos externos están ausentes del modelo, y las comprobaciones discretas de malla no representan una distancia de parada medida. Una retroalimentación no válida o una trayectoria de homing rechazada informa un error e intenta frenar en lugar de informar un homing correcto.
-
-</section>
-
-<section className="section-card">
+Consulta la [referencia del SDK](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/README_EN.md) para obtener información sobre objetivos de dos brazos, `FollowJointTrajectory`, poses de la herramienta y control de la pinza.
 
 ## Solución de problemas
 
-| Síntoma | Acción |
-| --- | --- |
-| Falta `ros2` o `rclpy` | Comprueba la instalación de ROS 2 Humble y recompila usando el entorno Python 3.10 del sistema de este capítulo |
-| Error de importación de NumPy o de extensión de Python | Usa NumPy 1.x, mantén Conda separado de las bibliotecas nativas de ROS y vuelve a crear `.venv` en la raíz del SDK |
-| `control is disabled` | Ejecuta `demo --mode enable` en la terminal B usando el mismo modo. Vuelve a habilitar después de cada ejemplo que haga homing y frene |
-| Falta el driver o el ejemplo informa una discrepancia de modo | Mantén la terminal A en ejecución y haz coincidir el prefijo `sim` / `real` y el dominio de comunicación en ambas terminales |
-| Error del SDK del motor, del puerto serie o de identidad USB | Instala la wheel para tu arquitectura y comprueba el cableado, `board_serial` y los permisos de `dialout` |
-| RViz2 no tiene modelo o informa un error de TF | Comprueba `/joint_states` y `/robot_description`, y usa `base_link` como Fixed Frame |
-| Trayectoria rechazada o QP no converge | Comprueba nombres de articulaciones, recuento completo de articulaciones, temporización, límites, marco de la pose y diagnósticos. Empieza con los pequeños ejemplos de esta página |
+### No hay retroalimentación en la terminal B
 
-</section>
+Comprueba que el controlador siga ejecutándose en la terminal A. Usa el mismo directorio del SDK y el mismo prefijo `sim` o `real` en ambas terminales. Si configuraste `T701_HT_SIM_DOMAIN_ID` o `T701_HT_REAL_DOMAIN_ID`, comprueba que ambas terminales usen la misma configuración.
 
-</div>
+### No se encuentra la placa de comunicación
+
+Comprueba los permisos de `dialout`, el número de serie de la placa y los números de interfaz USB. Vuelve a compilar después de editar `serial_binding.yaml` y reinicia el controlador después de volver a conectar el USB.
+
+### Movimiento deshabilitado después de la primera demostración
+
+El retorno a la posición inicial deshabilita el movimiento. Comprueba la retroalimentación y que haya espacio libre antes de ejecutar `demo --mode enable` en el modo correspondiente. Resuelve primero cualquier error en `last_error`.
+
+### Los dedos no se mueven en RViz2
+
+La simulación de un solo brazo usa dedos fijos de forma predeterminada. Detén el controlador y reinícialo con `gripper_model:=true`. La simulación de dos brazos y el hardware usan dedos móviles de forma predeterminada.

@@ -11,7 +11,7 @@ last_update:
   date: 11/26/2026
   author: Advent Jiang
 createdAt: '2025-06-17'
-updatedAt: '2026-11-26'
+updatedAt: '2026-12-05'
 url: https://wiki.seeedstudio.com/get_started_with_meshtastic_wio_tracker_l1/
 ---
 
@@ -96,6 +96,8 @@ When the device is in the states below, please don't manually reboot or turn off
 :::caution note
 Please `don't use NRF-OTA` to update the firmware, it may cause the device to be completely dead.
 :::
+
+For the **1W** model, follow [the Wio Tracker L1 1W flashing instructions](/get_started_with_wio_tracker_l1_1w/#flash-firmware) to select its dedicated firmware.
 
 Visit [Meshtastic Web Flasher](https://flasher.meshtastic.org/).
 
@@ -717,6 +719,14 @@ After the key regeneration, other device needs to reconnect with the node. So it
 - **RSSI** is determined jointly by the device and its surrounding environment. Normal device usually operates above -110 dBm. Device with an RSSI lower than -115 dBm is considered to have poor performance.
 
       To achieve the best signal effect, please use the device in an open, unobstructed area with minimal interference for use.
+
+### Why do messages get through in only one direction?
+
+If you regularly receive messages from another node but your replies rarely reach it, you may have an **asymmetric link**. For example, a high-power node may reach you even when your reply is too weak for it to pick up. Interference near that node can also mask your reply. One missed message alone does not indicate a hardware fault.
+
+1. Check that both radios use the same region, modem preset and frequency slot. For a channel test, match the channel name and key.
+2. In an open area at short range, take turns sending a few numbered messages on that channel. Check which numbers actually arrived at each end. A broadcast acknowledgment may just mean another node relayed the message.
+3. Repeat at the original distance. If only one direction becomes unreliable, raise the antennas or move the receiving node away from nearby transmitters and try again.
 
 ### Compatible Antenna
 

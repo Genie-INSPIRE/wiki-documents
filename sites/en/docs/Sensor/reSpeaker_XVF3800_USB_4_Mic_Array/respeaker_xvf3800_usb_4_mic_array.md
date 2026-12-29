@@ -10,7 +10,7 @@ last_update:
   date: 11/16/2026
   author: Kasun Thushara
 createdAt: '2025-08-20'
-updatedAt: '2026-11-16'
+updatedAt: '2026-12-18'
 url: https://wiki.seeedstudio.com/respeaker_xvf3800_introduction/
 ---
 
@@ -45,6 +45,12 @@ The reSpeaker XVF3800 USB 4-Mic Array is a professional 4-mic circular array wit
 - **Visual Feedback** :Programmable RGB LEDs and status indicators show device states and voice activity
 
 - **Equal or better audio quality** :compared to previous model
+
+- **On-board Speaker Amplifier**: Supports driving a 5W 4Ω speaker via the JST connector and provides a 3.5mm AUX headphone output.
+
+:::note
+When both the 3.5mm audio jack and the JST speaker are connected, audio is played only through the 3.5mm audio jack, and the JST speaker is automatically muted.
+:::
 
 ## Hardware Overview
 
@@ -1065,7 +1071,7 @@ Create the following file:
 Add the following line:
 
 ```text
-SUBSYSTEM=="usb", ATTRS\{idVendor\}=="2886", MODE="0666", GROUP="plugdev"
+SUBSYSTEM=="usb", ATTRS{idVendor}=="2886", MODE="0666", GROUP="plugdev"
 ```
 
 Reload the udev rules:

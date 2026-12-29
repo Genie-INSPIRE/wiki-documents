@@ -2,7 +2,7 @@
 title: reBot Arm T701 HT ROS 2 SDK
 sidebar_label: ROS 2 SDK
 toc_max_heading_level: 2
-description: Ubuntu 22.04 上の ROS 2 Humble 環境に T701-HT ROS 2 SDK をインストールし、RViz2 と運動学シミュレーションまたはハードウェア用サンプルを使って、トピック、サービス、軌道アクション経由でアームを制御します。
+description: Ubuntu 22.04 と ROS 2 Humble に T701 HT ROS 2 SDK をインストールし、RViz2 でシミュレーションされた左アームを動かした後、ロボットを接続してフィードバックを読み取り、関節とグリッパーを制御します。
 keywords:
   - reBot
   - T701 HT
@@ -11,31 +11,24 @@ keywords:
   - RViz2
   - QP IK
 slug: /rebot_t701_ht_ros2
+image: https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/rviz_overview.png
 translation:
   skip: [zh-CN]
 last_update:
-  date: 11/24/2026
+  date: 12/22/2026
   author: liujunjie
+createdAt: '2026-11-27'
+url: https://wiki.seeedstudio.com/ja/rebot_t701_ht_ros2/
+updatedAt: '2026-12-22'
 ---
 
-import '/src/css/rebot-wiki-style.css';
 import GitHubStarButton from '@site/src/components/robotics/GitHubStarButton';
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
 # reBot Arm T701 HT ROS 2 SDK
 
-<div className="rebot-page">
-
-<div align="center">
-  <img
-    width={800}
-    height={586}
-    style={{ height: 'auto', aspectRatio: '800 / 586', objectFit: 'contain', backgroundColor: '#000' }}
-    src="https://files.seeedstudio.com/wiki/robotics/projects/rebot_arm/Getting_start/T701_HT/rebot-t701-ht-cover.webp"
-    alt="reBot Arm T701 HT bimanual robot"
-  />
-</div>
+[T701 ROS 2 SDK](https://github.com/Welt-liu/T701_ROS2_SDK) を使用すると、RViz2 でロボットを可視化し、ROS 2 を通じて片方または両方のアームを制御できます。まず、シミュレーションされた左アームの第1関節（J1）を動かします。次に、ロボットを接続し、モーターのフィードバックを読み取って、グリッパーを制御します。
 
 <GitHubStarButton
   owner="Welt-liu"
@@ -44,438 +37,293 @@ import TabItem from '@theme/TabItem';
   ariaLabel="Star T701-HT ROS 2 SDK on GitHub"
 />
 
-T701-HT ROS 2 SDK は、関節制御、多点軌道、QP 逆運動学、グリッパ制御、原点復帰、ダンピングブレーキを提供します。まずロボットを接続せずに RViz2 とサンプルを使い、その後ハードウェアに切り替えて、自作の ROS 2 ノードからコマンドを送信できます。
+| モード | ハードウェア | 起動時の動作 | デフォルトの ROS ドメイン |
+| --- | --- | --- | --- |
+| `sim` | コンピューターのみ | 有効 | `20` |
+| `real` | ロボット、通信ボード、電源 | 有効にするまで無効 | `21` |
 
-[SDK repository](https://github.com/Welt-liu/T701_ROS2_SDK) には、ソースコード、モデル、依存ホイール、中国語および英語の README が含まれています。このページのすべてのコマンドは、`start.sh` を含む **`T701_ROS2_SDK` ルートディレクトリ** から実行してください。
+## SDK をインストールする
 
-:::note[Python SDK とは別にインストール]
-
-この章ではシステムの Python 3.10 と SDK の `.venv` を使用します。クイックスタートで作成した `t701-ht` Conda 環境を有効化する必要はありません。1 枚の通信ボードに対して同時に実行できる SDK は 1 つだけです。既存の [Pinocchio](https://wiki.seeedstudio.com/ja/rebot_t701_ht_pinocchio/) と [VR Teleoperation](https://wiki.seeedstudio.com/ja/rebot_t701_ht_vr/) のページでは、Python SDK のサンプルを説明しています。この ROS 2 パッケージには、VR 入力レシーバ、MoveIt、`ros2_control` プラグイン、Gazebo 物理シミュレーションは含まれていません。
-
-:::
-
-<section className="section-card">
-
-## インストールとビルド
-
-### システム依存パッケージのインストール
-
-| 環境項目 | 要件 |
-| --- | --- |
-| オペレーティングシステム | Ubuntu 22.04 |
-| ROS バージョン | ROS 2 Humble |
-| Python | SDK の `.venv` を用いたシステム Python 3.10 |
-| プロセッサアーキテクチャ | Linux x86_64 または ARM64 |
-| モデルおよび数値ライブラリ | apt からインストールする Pinocchio と FCL、および NumPy 1.x。シミュレーションとハードウェアの両方で必須 |
-
-[公式の ROS 2 Humble インストール手順](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html) に従って ROS リポジトリを設定し、次に依存パッケージをインストールします：
+**Ubuntu 22.04、ROS 2 Humble、システムの Python 3.10** を使用します。[ROS 2 Humble インストールガイド](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)に従ってパッケージリポジトリを設定します。Conda を無効にした状態で Bash ターミナルを開き、依存パッケージをインストールします。
 
 ```bash
 sudo apt update
-sudo apt install python3-venv python3-pip python3-pytest \
+sudo apt install git python3-venv python3-pip python3-pytest \
   python3-colcon-common-extensions python3-numpy python3-scipy python3-yaml \
   python3-jinja2 python3-joblib \
   ros-humble-desktop ros-humble-control-msgs ros-humble-diagnostic-msgs \
   ros-humble-pinocchio ros-humble-hpp-fcl
 ```
 
-Pinocchio と FCL は、運動学、重力計算、メッシュ衝突チェックを提供します。シミュレーションとハードウェアの両方で必要です。ここで説明する apt のモデルライブラリと NumPy 1.x を使用し、Python SDK の Conda 環境を流用しないでください。
-
-### SDK の取得
+リポジトリをクローンし、両方の ROS 2 パッケージをビルドします。`--system-site-packages` オプションにより、仮想環境から ROS 2、Pinocchio、FCL にアクセスできるようになります。
 
 ```bash
 git clone https://github.com/Welt-liu/T701_ROS2_SDK.git
 cd T701_ROS2_SDK
-```
-
-### 環境の作成とビルド
-
-```bash
 python3.10 -m venv --system-site-packages .venv
 .venv/bin/python -m pip install \
   'numpy>=1.23,<2' 'scipy>=1.9,<2' 'PyYAML>=6,<7' 'osqp>=1,<2' pytest
 ./build.sh
 ```
 
-`build.sh` と `start.sh` は ROS 2 Humble とこのワークスペースを読み込みます。初期セットアップ後は、日常の運用には `start.sh` を使用してください。ディレクトリを移動したり別の PC にコピーした場合は、`.venv` を再作成して再ビルドしてください。シミュレーションではモータ SDK は不要です。インストール方法は下の **Connect hardware** タブを参照してください。
+`Build complete` と表示されたら、`start.sh` を含むディレクトリで2つのターミナルを開きます。**ターミナル A でドライバーを実行し、ターミナル B からコマンドを送信します。** スクリプトが ROS 2 ワークスペースを自動的に読み込みます。
 
-</section>
+## RViz2 で左アームを動かす
 
-<section className="section-card">
-
-## 実行モードを選択
-
-| 比較項目 | シミュレーション `sim` | ハードウェア `real` |
-| --- | --- | --- |
-| ロボット接続 | ロボットや通信ボードは不要 | ロボットに給電し、通信ボードを接続 |
-| モータ SDK | 不要 | 使用 PC のアーキテクチャ用ホイールをインストール |
-| 起動時のモーション有効化 | 自動的に有効 | 既定では無効。有効化前にフィードバックを確認 |
-| 既定の通信ドメイン | `20` | `21` |
-
-2 つのターミナルを開きます：**ターミナル A でドライバを動かし続け、ターミナル B でサンプルを実行します。** 両方のターミナルは SDK ルートにあり、同じ `sim` または `real` プレフィックスを使用する必要があります。必要なサンプルを選び、1 度に 1 つずつ実行してください。
-
-<Tabs defaultValue="sim" groupId="t701-ros2-mode">
-<TabItem value="sim" label="シミュレーションと RViz2">
-
-ロボット接続は不要です。シミュレーションでは、コマンドから関節状態を更新してモデル表示と ROS インターフェースの練習を行います。力学、接触、重力による落下はシミュレートしません。
-
-### ターミナル A：シミュレーションを起動
+ロボットやモーターライブラリがなくてもシミュレーションを実行できます。**ターミナル A** で V2 可動フィンガーを備えた左アームを起動し、そのまま実行しておきます。
 
 ```bash
-./start.sh sim arms:=dual
+./start.sh sim arms:=left gripper_model:=true
 ```
 
-このターミナルは動かしたままにします。RViz2 の Fixed Frame を `base_link` に設定してください。サンプル実行中にモデルが更新されるはずです。片腕のみを使用する場合は、現在のドライバを終了し、`arms:=dual` を `arms:=left` または `arms:=right` に置き換えてください。
+ターミナルに `SIMULATION` が表示されていることを確認します。RViz2 で **Fixed Frame** を `base_link` に設定します。画面のないコンピューターでは、起動コマンドに `rviz:=false` を追加し、ターミナルで関節位置を確認します。
 
-### ターミナル B：状態を読み取る
+![RViz2 の T701 HT モデルと座標フレーム](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/rviz_overview.png)
+
+**ターミナル B** で、左アームの7つの関節角度を読み取ります。次に、J1 を `0.05 rad`（約3°）動かし、開始位置に戻します。
 
 ```bash
-./start.sh sim demo --mode state --duration 5
+./start.sh sim demo --mode state --duration 3
+./start.sh sim demo --mode joint --duration 5 --amplitude 0.05
 ```
 
-関節位置、速度、トルク、および左ツールの姿勢を 1 回読み取ります：
+`Measured peaks` に `left_joint1=0.0500` に近い値が表示されることを確認します。単位はラジアンです。原点復帰が完了すると、デモに `Home reached` と表示されます。ドライバーは原点復帰後に動作を無効にします。
 
-```bash
-./start.sh sim topic echo /t701_ht/motor_states --once
-./start.sh sim topic echo /t701_ht/left_tool_pose --once
-```
+シミュレーションを続ける場合は、ターミナル A を実行したままにして、[その他の動作例](#その他の動作例)に進んでください。シミュレーションでは関節位置が更新されますが、接触、把持力、重力による落下はモデル化されません。
 
-### ターミナル B：モーションサンプルを実行
+## ロボットを接続する
 
-| サンプル | 期待される動作 | パラメータとアーム選択 |
-| --- | --- | --- |
-| 関節モーション | 選択された各アームの J1 が現在位置から前後に動作 | 振幅 `0.10 rad`、`5 s` 間 |
-| 多点軌道 | 現在位置から 4 つの小さな軌道セグメントを実行 | モーション時間 `8 s` |
-| QP 逆運動学 | 現在姿勢から近傍のツール目標を生成し、それを解いて到達を確認 | サンプルは左腕を使用。右腕またはドライバで両腕を選択している場合は `--side right` を使用 |
-| グリッパ制御（現在は目に見える効果なし） | 内部のシミュレートされた目標のみを設定します。現在のモデルは指の動きを表示しないため、開口幅や把持を確認できません | 左グリッパ目標 `0.4 rad` を既定で `5 s` 観測。右グリッパには `--side right` を使用 |
+ターミナル A で `Ctrl+C` を押してシミュレーションを終了します。[入門ガイド](https://wiki.seeedstudio.com/ja/rebot_t701_ht_getting_started/)に従ってロボットを組み立て、配線し、ゼロ位置を確認します。通信ボードのファームウェアはバージョン 6.0.0 以降を使用してください。ボードを使用している他のプログラムはすべて終了します。
 
-以下の各コマンドブロックは 1 つのサンプルを実行します。
+:::warning[電源を入れる前に]
 
-**関節モーション**
+ベースを固定し、搭載物を取り外して、グリッパーを空にします。ロボットの可動範囲外に留まり、ハードウェアの非常停止装置に手が届くようにしてください。動作中や原点復帰中、および保持トルクが失われて落下する場合を通じて、テーブル、ケーブル、もう一方のアームとの間に十分な空間があることを確認します。
 
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode joint --duration 5 --amplitude 0.10
-```
-
-**多点軌道**
-
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode trajectory --duration 8 --amplitude 0.10
-```
-
-**QP 逆運動学**
-
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode ik --side left
-```
-
-**グリッパ制御（現在は目に見える効果なし）**
-
-:::info[現在のシミュレーションの制限]
-
-グリッパは、個別の指関節を持たない 1 つの剛体エンドエフェクタモデルとして表示されます。このサンプルは内部のシミュレートされた目標のみを設定し、RViz2 には開閉動作は表示されません。ターミナルに出力されるアーム関節状態にもグリッパ位置は含まれないため、開口幅、目標到達、把持を確認できません。この制限は現在の `sim` サンプルに適用されます。
+**グリッパーのデモであっても、正常に終了すると、選択したアームのすべての関節とグリッパーが原点復帰します。** ロボットが[ゼロ姿勢](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/model_zero_pose.png)から離れた位置で開始した場合、原点復帰によってデモ自体よりもはるかに大きく動くことがあります。十分な空間があるか不確かな場合は、フィードバックの読み取りのみに留めてください。
 
 :::
 
+### モーターライブラリをインストールする
+
+`uname -m` を実行してコンピューターのアーキテクチャを確認します。`x86_64` の場合は、SDK に含まれる修正済みの HighTorque 6.1.1 パッケージをインストールします。
+
 ```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode gripper --side left --gripper 0.4
+.venv/bin/python -m pip install --no-index --no-deps hardware_wheels/hightorque_robot-6.1.1+ros2.1-cp310-cp310-linux_x86_64.whl
+.venv/bin/python -I -c 'from importlib.metadata import version; import hightorque_robot as h; print(h.__version__, version("hightorque-robot"))'
 ```
 
-これらのモーションサンプルは、完了時に原点復帰してダンピングブレーキを適用するため、新しいサンプルごとに制御を有効化してください。関節および軌道の `--duration` 値には、最後の原点復帰時間は含まれません。RViz2 は、グリッパの各指の開閉アニメーションを表示しません。
+`6.1.1 6.1.1+ros2.1` と表示されることを確認します。2つ目の番号は、シリアル通信の終了処理に関する修正を含むビルドを示します。
 
-### ターミナル B：原点復帰と停止
+`aarch64` の場合は、[ARM64 の手順](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/hardware_wheels/README.md)に従ってライブラリを再ビルドし、通信と終了処理を確認します。同梱の ARM64 wheel にはこの修正が含まれておらず、実機での検証も行われていません。
 
-ゼロ位置への個別の原点復帰を要求するには：
+### 通信ボードを識別する
 
-```bash
-./start.sh sim demo --mode enable
-./start.sh sim demo --mode home
-```
+[配線図](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/board_wiring.png)と照らし合わせて CAN 接続を確認し、ボードを USB でコンピューターに接続します。
 
-シミュレートされたモーションを即座に停止し、制御を無効化するには：
-
-```bash
-./start.sh sim demo --mode stop
-```
-
-</TabItem>
-<TabItem value="real" label="ハードウェア接続">
-
-[Quick Start](https://wiki.seeedstudio.com/ja/rebot_t701_ht_getting_started/) に従ってロボットを組み立てて給電し、ゼロ位置を確認してください。この章では、別の ROS 2 SDK ディレクトリと設定を使用します。
-
-:::warning[初めてのハードウェア実行]
-
-ロボットを固定し、ペイロードを取り外し、可動範囲と原点復帰経路を完全に確保してください。まず片腕から始め、実行を監視します。ドライバを起動した後、モーションを有効化する前にフィードバックを確認してください。
-
-:::
-
-### モータ SDK のインストール
-
-使用している PC のアーキテクチャに対応するコマンドを 1 つ選択し、1 回だけインストールします。
-
-Linux x86_64、Python 3.10：
+| アーム | ボードのコネクター | USB インターフェース | 起動オプション |
+| --- | --- | --- | --- |
+| 左 | CAN1 | `00` | `arms:=left` |
+| 右 | CAN2 | `02` | `arms:=right` |
 
 ```bash
-.venv/bin/python -m pip install hardware_wheels/hightorque_robot-1.2.0-cp310-cp310-linux_x86_64.whl
-```
-
-Linux ARM64、Python 3.10：
-
-```bash
-.venv/bin/python -m pip install hardware_wheels/hightorque_robot-1.0.0-cp310-cp310-linux_aarch64.whl
-```
-
-### 配線とシリアルポートの確認
-
-| 接続 | ポート |
-| --- | --- |
-| 左腕 | 通信ボード上の CAN1 |
-| 右腕 | 通信ボード上の CAN2 |
-| コンピュータ | 通信ボードへの USB 接続 |
-
-ボードの USB 識別情報を確認し、`src/t701_ht_description/config/serial_binding.yaml` 内の `board_serial` を実際のシリアル番号に設定します。ドライバはボードの識別情報からポートを解決するため、ACM の列挙順が変わっても手動で設定を変更する必要はありません。
-
-```bash
-ls -l /dev/serial/by-id/
-ls -l /dev/ttyACM*
+for port in /dev/ttyACM* /dev/ttyUSB*; do
+  [ -c "$port" ] || continue
+  udevadm info -q property -n "$port" | grep -E '^(DEVNAME|ID_VENDOR_ID|ID_MODEL_ID|ID_SERIAL_SHORT|ID_USB_INTERFACE_NUM)='
+done
 id -nG
 ```
 
-ユーザが `dialout` グループに属していない場合は、次のコマンドを実行し、その後デスクトップから一度ログアウトして再度ログインしてください：
+`ID_VENDOR_ID=caf1` と `ID_MODEL_ID=ffff` を持つデバイスを探します。`ID_USB_INTERFACE_NUM` を使ってアームを対応付けます。ボードを再接続すると、デバイス名が変わることがあります。
+
+ボードの `ID_SERIAL_SHORT` を `src/t701_ht_description/config/serial_binding.yaml` の `board_serial` フィールドにコピーします。引用符を残したままファイルを保存し、再ビルドします。
 
 ```bash
-sudo usermod -aG dialout "$USER"
+./build.sh
 ```
 
-### ターミナル A：ハードウェアドライバを起動
+`id -nG` の出力に `dialout` が含まれていない場合は、`sudo usermod -aG dialout "$USER"` を実行し、ログアウトしてから再度ログインします。
 
-最初の実行では左腕を使用します：
+## 左アームを制御する
+
+### モーターのフィードバックを読み取る
+
+**ターミナル A** で左アームのドライバーを起動します。`HARDWARE` と `left` が表示されることを確認します。`V6 ports` に表示されるボードのシリアル番号、インターフェース、デバイスパスを前の手順と照合します。
 
 ```bash
 ./start.sh real arms:=left
 ```
 
-右腕には `arms:=right`、両腕には `arms:=dual` を使用します。アーム選択を変更する前に、現在のドライバを終了してください。起動時は既定でモーションが無効のままフィードバックを読み取ります。ターミナル A は動かしたままにしてください。
-
-### ターミナル B：フィードバックを確認
+**ターミナル B** で関節の読み取り値とドライバーの状態を確認します。
 
 ```bash
-./start.sh real demo --mode state --duration 5
-./start.sh real topic echo /t701_ht/motor_states --once
+./start.sh real demo --mode state --duration 3
 ./start.sh real topic echo /diagnostics --once
 ```
 
-モーションサンプルを実行する前に、選択したアームの関節フィードバックと診断を確認してください。下記のグリッパサンプルを使用して、実機グリッパの応答を観察します。
+7つすべての関節の読み取り値が更新され、実際のアームと一致していることを確認します。モーター ID 8 はグリッパーを個別に制御します。起動時の角度はゼロとは限りません。原点復帰を行ってもキャリブレーションは変更されません。
 
-### ターミナル B：モーションサンプルを実行
+`/diagnostics` で、`backend=real`、`enabled=False`、`collision_blocked=False` であり、`last_error` が空であることを確認します。動作が無効な間は `WARN` が表示されることがあります。フィードバックのみが必要な場合は、ターミナル A で `Ctrl+C` を押してここで終了します。
 
-| サンプル | 期待される動作 | パラメータとアーム選択 |
-| --- | --- | --- |
-| 関節モーション | 選択された各アームの J1 が現在位置から前後に動作 | 振幅 `0.10 rad`、`5 s` 間 |
-| 多点軌道 | 現在位置から 4 つの小さな軌道セグメントを実行 | モーション時間 `8 s` |
-| QP 逆運動学 | 現在姿勢から近傍のツール目標を生成し、それを解いて到達を確認 | サンプルは左腕を使用。右腕またはドライバで両腕を選択している場合は `--side right` を使用 |
-| グリッパ制御 | グリッパモータの目標を設定し、その応答を観察 | 左グリッパ目標 `0.4 rad` を既定で `5 s` 観測。右グリッパには `--side right` を使用 |
+### 動作を停止する
 
-以下の各コマンドブロックは、それぞれ 1 つのサンプルを実行します。
-
-**関節動作**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode joint --duration 5 --amplitude 0.10
-```
-
-**多点軌道**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode trajectory --duration 8 --amplitude 0.10
-```
-
-**QP 逆運動学**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode ik --side left
-```
-
-**グリッパ制御**
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode gripper --side left --gripper 0.4
-```
-
-完了時に、これらの動作サンプルは、ドライバで選択されたすべてのアームの関節とグリッパをゼロに戻し、その後ダンピングブレーキを適用します。新しいサンプルの前には毎回、制御を再度有効にしてください。関節および軌道動作時間には、原点復帰時間は含まれません。
-
-### 端末 B：原点復帰と停止
-
-個別にゼロへの復帰を要求するには：
-
-```bash
-./start.sh real demo --mode enable
-./start.sh real demo --mode home
-```
-
-原点復帰経路に従わずに、直ちにモータのダンピングブレーキを要求し、制御を無効にするには：
+**人に危険が及ぶ場合は、直ちにハードウェアの非常停止装置を使用してください。** `Ctrl+C` を押すと原点復帰が開始されることがあります。通常の操作では、別のターミナルで次のコマンドを使用すると、原点復帰せずに停止できます。
 
 ```bash
 ./start.sh real demo --mode stop
 ```
 
-</TabItem>
-</Tabs>
+`stop` コマンドには通信が必要です。このコマンドは動作を無効にし、減衰を要求します。`brake_requested` 状態は、ドライバーが要求を送信したことのみを示します。関節は重力によって動く可能性があります。
 
-| パラメータ | 目的 | 範囲または動作 |
-| --- | --- | --- |
-| `arms` | ドライバ起動時に関節動作、多点軌道、原点復帰に使用するアームを選択 | `left`、`right`、または `dual` |
-| `--side` | IK またはグリッパ側を選択 | `left` または `right`。ドライバはその側で起動している必要があります |
-| `--amplitude` | 関節および軌道サンプルの振幅 | `(0, 0.20]` rad |
-| `--gripper` | グリッパモータの目標角度 | `[-0.2, 2.2]` rad |
-| `--duration` | 関節および軌道動作時間、または状態およびグリッパ観測時間 | 関節および軌道時間には最終的な原点復帰は含まれません。IK はこの時間ではなく到達判定に基づいて終了します |
+### 第1関節を動かす
 
-デュアルアームモードでは、関節動作は右側の J1 の符号を反転させて両アームで同時に実行されます。IK サンプル中は、もう一方のアームは現在位置を保持します。
+:::warning[テストを中止するタイミング]
 
-</section>
-
-<section className="section-card">
-
-## RViz2 とヘッドレス動作
-
-<div className="image-frame">
-
-![T701-HT ROS 2 SDK model and coordinate frames in RViz2](https://raw.githubusercontent.com/Welt-liu/T701_ROS2_SDK/main/assets/docs/rviz_overview.png)
-
-</div>
-
-| RViz2 設定 | 値または操作 | 目的 |
-| --- | --- | --- |
-| Fixed Frame | `base_link` | ロボットベースを表示基準フレームとして使用 |
-| TF | 有効化 | 座標フレームを表示 |
-| RobotModel → Collision Enabled | 有効化 | 衝突メッシュを表示 |
-
-ハードウェアモードでは実測の関節フィードバックを使用し、シミュレーションではシミュレートされた関節状態を使用します。
-
-グラフィカルデスクトップのないコンピュータでは、端末 A で RViz2 なしでドライバを起動します：
-
-```bash
-./start.sh sim arms:=dual rviz:=false
-```
-
-ハードウェアの場合は `./start.sh real arms:=left rviz:=false` を使用します。ドライバがすでに動作している状態で、別の端末で RViz2 を個別に起動します：
-
-```bash
-./start.sh sim run rviz2 rviz2 -d src/t701_ht_ros2/config/t701_ht.rviz
-```
-
-ハードウェアには `real` プレフィックスを使用します。GLX/OpenGL が失敗した場合は、元のドライバを終了し、`T701_HT_SOFTWARE_RENDERING=1 ./start.sh sim` または対応する `real` コマンドで再起動してください。
-
-ドライバと RViz2 を別々のコンピュータで実行する場合は、両方で同じ SDK モードと通信ドメインを使用します。起動前に `export ROS_LOCALHOST_ONLY=0` を設定し、LAN DDS 通信を許可してください。ドライバは 1 つだけ起動します。
-
-</section>
-
-<section className="section-card">
-
-## ROS 2 プログラムを接続する
-
-### 共通インタフェース
-
-| インタフェース | メッセージ型 | 目的 |
-| --- | --- | --- |
-| `/joint_states` | `sensor_msgs/msg/JointState` | TF と RViz2 用の URDF 座標系での状態 |
-| `/t701_ht/motor_states` | `sensor_msgs/msg/JointState` | モータ座標系での関節位置、速度、トルク |
-| `/t701_ht/joint_command` | `sensor_msgs/msg/JointState` | 選択されたアームの完全な関節目標 |
-| `/t701_ht/follow_joint_trajectory` | `control_msgs/action/FollowJointTrajectory` | 多点軌道、フィードバック、結果、およびキャンセル |
-| `/t701_ht/left_tool_pose`, `/t701_ht/right_tool_pose` | `geometry_msgs/msg/PoseStamped` | 計測されたツール姿勢 |
-| `/t701_ht/left_target_pose`, `/t701_ht/right_target_pose` | `geometry_msgs/msg/PoseStamped` | QP ツール目標 |
-| `/t701_ht/left_gripper`, `/t701_ht/right_gripper` | `std_msgs/msg/Float64` | グリッパモータの目標角度 |
-| `/t701_ht/home`, `/t701_ht/stop` | `std_srvs/srv/Trigger` | 原点復帰または即時ダンピングブレーキの要求 |
-| `/t701_ht/set_enabled` | `std_srvs/srv/SetBool` | 動作の有効化または無効化 |
-| `/diagnostics` | `diagnostic_msgs/msg/DiagnosticArray` | モード、有効状態、アクティブなゴール、およびエラー |
-
-シングルアームモードでは、選択された側のツールおよびグリッパインタフェースのみが作成されます。モータ位置、速度、トルクはそれぞれ rad、rad/s、N·m を使用し、ツール位置はメートルを使用します。
-
-:::note[モータ座標とモデル座標]
-
-関節コマンドは `left_joint1` から `left_joint7`、および `right_joint1` から `right_joint7` を使用します。`/joint_states` は `A_l_joint1_link` のような URDF 名を使用し、軸の符号はすでに変換されています。そのままモータコマンドとして送信しないでください。各関節コマンドには、ドライバで選択されたすべての関節を含める必要があります。デュアルアームモードでは 14 関節です。
+動きが目標に達しない場合、原点復帰がタイムアウトした場合、終了後も関節が動き続ける場合、または `Excursion unconfirmed`、`ik_hold`、`fault` が表示された場合は、テストを中止してください。最初のエラーを保存します。振幅を大きくしたり、コマンドを繰り返したりしないでください。
 
 :::
 
-### 関節目標を送信する
-
-このサンプルには、**左アームのシミュレーションドライバ**が必要です。現在のドライバを終了し、端末 A で次を実行します：
+フィードバックが正常で、動作経路と原点復帰経路に障害物がないことを確認したら、ターミナル B で左アームを有効にします。
 
 ```bash
-./start.sh sim arms:=left
+./start.sh real demo --mode enable
 ```
 
-端末 B から 7 軸の目標を送信します。デフォルトのスムーズな遷移時間は 2 秒です：
+関節を少し動かす前に、アームが現在の姿勢を安定して保持していることを確認します。
+
+```bash
+./start.sh real demo --mode joint --duration 5 --amplitude 0.05
+```
+
+ドライバーは J1 を5秒かけて往復させる動作を要求し、その後、左アーム全体とグリッパーを原点復帰させます。`Measured peaks` を確認し、`Home reached` が表示されるまで待ちます。`/diagnostics` を再度読み取り、`home_phase=complete`、`enabled=False`、`mode=brake_requested` を確認します。アームの可動範囲外から観察し、静止したままであることを確認します。
+
+## その他の動作例
+
+ターミナル A は実行したままにします。ターミナル B で、ドライバーに合ったモードを選択します。動作を有効にしてから、例を1つ選びます。ゼロ位置に戻るたびに、動作を再度有効にしてください。
+
+<Tabs defaultValue="sim">
+<TabItem value="sim" label="シミュレーション">
+
+```bash
+./start.sh sim demo --mode enable
+```
+
+**多点軌道**
+
+J1 は開始位置から両方向にそれぞれ `0.05 rad` 動き、元に戻ります。
+
+```bash
+./start.sh sim demo --mode trajectory --duration 8 --amplitude 0.05
+```
+
+**逆運動学（IK）**
+
+近くのツール目標位置に対する解を求め、RViz2 で左手首が動く様子を確認します。
+
+```bash
+./start.sh sim demo --mode ik --side left
+```
+
+**グリッパー**
+
+モーターの目標値を `0.4 rad` に設定し、RViz2 でフィンガーが動く様子を確認します。
+
+```bash
+./start.sh sim demo --mode gripper --side left --gripper 0.4
+```
+
+**アームを原点復帰させる**
+
+```bash
+./start.sh sim demo --mode home
+```
+
+</TabItem>
+<TabItem value="real" label="ハードウェア">
+
+片腕の確認に合格してから先に進んでください。有効化コマンドを実行する前に毎回、診断情報と原点復帰経路を確認します。アームが安定して姿勢を保持するまで待ち、以下の例を1つ選びます。
+
+```bash
+./start.sh real demo --mode enable
+```
+
+**多点軌道**
+
+両方向に十分な空間があることを確認し、J1 の両方のピーク実測値を確認します。
+
+```bash
+./start.sh real demo --mode trajectory --duration 8 --amplitude 0.05
+```
+
+**逆運動学（IK）**
+
+ドライバーは近くのツール目標位置に対する解を求め、実測フィードバックで到達を確認します。
+
+```bash
+./start.sh real demo --mode ik --side left
+```
+
+**負荷のないグリッパー**
+
+値 `0.4` はモーター角度をラジアンで表したものです。RViz2 はフィンガーの開き具合を推定します。デモの終了後、アームとグリッパー全体がゼロ位置に戻ります。
+
+```bash
+./start.sh real demo --mode gripper --side left --gripper 0.4
+```
+
+**アームを原点復帰させる**
+
+原点復帰の前に、選択したアームとグリッパーの戻り経路全体を確認してください。
+
+```bash
+./start.sh real demo --mode home
+```
+
+</TabItem>
+</Tabs>
+
+### ドライバーを終了する、またはアームを切り替える
+
+デモが終了してロボットが安定したら、ターミナル A で `Ctrl+C` を押して終了します。`arms:=left` の代わりに `arms:=right` または `arms:=dual` を指定してドライバーを再起動します。[デュアルアームの実機テスト](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/VALIDATION.md)では、J1 の移動量不足と開始姿勢への復帰時のタイムアウトが確認されました。両方のアームを使用する前に、それぞれのフィードバック、動作、原点復帰を個別に確認してください。
+
+- `arms:=dual` では、14 個の関節の読み取り値が得られます。関節と軌道のデモでは、右側の J1 の符号を反転させて両方のアームを同時に動かします。
+- `--side right` は、IK またはグリッパーのコマンドの対象として右アームを選択します。**デュアルアームモードでは、両方のアームと両方のグリッパーがゼロ位置に戻ります。**
+- シングルアームモードでは、もう一方のアームを確認できません。デュアルアームの衝突チェックは両方のアームを対象としますが、可動フィンガー、ケーブル、外部の障害物は対象外です。
+
+## ROS 2 経由で関節の目標値を送信する
+
+この例では**左アームのシミュレーションのみ**を使用します。他のドライバーをすべて終了し、ターミナル A で `./start.sh sim arms:=left gripper_model:=true` を実行します。ターミナル B から 7 関節すべての目標値をパブリッシュします。
 
 ```bash
 ./start.sh sim demo --mode enable
 ./start.sh sim topic pub --once /t701_ht/joint_command sensor_msgs/msg/JointState \
-  '{name: [left_joint1, left_joint2, left_joint3, left_joint4, left_joint5, left_joint6, left_joint7], position: [0.10, 0, 0, 0, 0, 0, 0]}'
+  '{name: [left_joint1, left_joint2, left_joint3, left_joint4, left_joint5, left_joint6, left_joint7], position: [0.05, 0, 0, 0, 0, 0, 0]}'
 ```
 
-トピックへの直接目標および軌道アクションは、完了後に終端点を保持します。ゼロに戻したいときは `./start.sh sim demo --mode home` を実行してください。フルのデュアルアーム、軌道アクション、および QP 姿勢メッセージのサンプルについては、[SDK README standard ROS commands](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/README_EN.md) を参照してください。
+直接コマンドは最終位置を保持します。約 2 秒待ち、`position` の最初の値が `0.05` に近いことを確認してから、原点復帰を要求します。
 
-姿勢目標は `base_link` で表現され、正規化されたクォータニオンを x, y, z, w の順で使用します。同時に実行される動作タスクは 1 つだけであり、このインタフェースは高レートの連続テレオペレーション目標を直接受信するためのものではありません。
+```bash
+./start.sh sim topic echo /t701_ht/motor_states --once
+./start.sh sim demo --mode home
+```
 
-</section>
+`/t701_ht/motor_states` のモーターフィードバックと関節コマンドは、モーター座標（`left_joint1` から `left_joint7`）を使用します。RViz2 は `/joint_states` から V2 モデル座標（`l_joint1` から `l_joint7`）を読み取ります。一部の関節の方向が異なるため、モデルの位置をモーターコマンドとして直接送信しないでください。
 
-<section className="section-card">
-
-## 起動パラメータとシャットダウン
-
-| パラメータ | デフォルト | 説明 |
-| --- | --- | --- |
-| `arms` | `dual` | `left`、`right`、または `dual` |
-| `rviz` | `true` | RViz2 を起動 |
-| `state_rate` | `50.0` | 制御および状態配信レート（5～100 Hz） |
-| `enable_on_start` | `false` | ハードウェア起動時に動作を有効化。シミュレーションは自動的に有効化されます |
-
-パラメータを変更した後はドライバを再起動してください。引数なしで `./start.sh` を実行するとシミュレーションが起動し、サンプルはドライバのモードを確認します。
-
-| モード | デフォルト通信ドメイン | カスタマイズ用環境変数 |
-| --- | --- | --- |
-| シミュレーション | `20` | `T701_HT_SIM_DOMAIN_ID` |
-| ハードウェア | `21` | `T701_HT_REAL_DOMAIN_ID` |
-
-複数ロボットの場合は、該当する端末で一致する環境変数の値を設定してください。シミュレーションとハードウェアの値は異なり、0～232 の範囲である必要があります。
-
-| トリガ | ドライバの動作 | 備考 |
-| --- | --- | --- |
-| 関節、軌道、IK、またはグリッパサンプルが完了 | 原点復帰し、ダンピングブレーキを適用してから動作を無効化 | 次の動作の前に再度有効化してください |
-| 端末 B で最初の Ctrl+C | 現在の動作の終了と原点復帰を要求 | シャットダウン処理が完了するまで端末 A を動作させたままにします |
-| 端末 A で Ctrl+C | 条件が許せば、終了前に原点復帰とブレーキを実行 | 制御が有効であり、フィードバックが有効で、原点復帰経路が確認されている必要があります |
-| 2 回目の割り込み | 直ちにダンピングブレーキを要求 | 原点復帰の完了待ちを中止 |
-| 明示的な停止または無効化 | 直ちにダンピングブレーキを要求 | 原点復帰経路には従いません |
-| 軌道キャンセル | 元の軌道を終了し、原点復帰を要求 | 実際の状態から原点復帰完了を確認してください |
-
-サービス応答の `success: true` は、要求が受理されたことを意味します。関節状態および診断の `mode=braked` から、実際の原点復帰完了を確認してください。
-
-デフォルトのジオメトリチェックは、選択されたアームの自己衝突、本体との衝突、およびデュアルアームモードでのアーム間衝突をカバーします。シングルアームモードでは、もう一方のアームはチェックされません。指、ケーブル、外部障害物はモデルに含まれておらず、離散メッシュチェックは実測の停止距離を表すものではありません。無効なフィードバックや拒否された原点復帰経路はエラーとして報告され、正常な原点復帰の報告ではなくブレーキを試みます。
-
-</section>
-
-<section className="section-card">
+デュアルアームの目標値、`FollowJointTrajectory`、ツール姿勢、グリッパー制御については、[SDK リファレンス](https://github.com/Welt-liu/T701_ROS2_SDK/blob/main/README_EN.md)を参照してください。
 
 ## トラブルシューティング
 
-| 症状 | 対処 |
-| --- | --- |
-| `ros2` または `rclpy` が見つからない | ROS 2 Humble のインストールを確認し、この章のシステム Python 3.10 環境を使用して再ビルドします |
-| NumPy または Python 拡張のインポートエラー | NumPy 1.x を使用し、Conda を ROS ネイティブライブラリから分離し、SDK ルートで `.venv` を再作成します |
-| `control is disabled` | 端末 B で同じモードを使用して `demo --mode enable` を実行します。原点復帰とブレーキを行う各サンプルの後に再度有効化してください |
-| ドライバが見つからない、またはサンプルがモード不一致を報告する | 端末 A を動作させたままにし、両方の端末で `sim` / `real` プレフィックスと通信ドメインを一致させます |
-| モータ SDK、シリアルポート、または USB ID エラー | 使用しているアーキテクチャ用の wheel をインストールし、配線、`board_serial`、および `dialout` 権限を確認します |
-| RViz2 にモデルがない、または TF エラーを報告する | `/joint_states` と `/robot_description` を確認し、Fixed Frame として `base_link` を使用します |
-| 軌道が拒否される、または QP が収束しない | 関節名、完全な関節数、タイミング、制限、姿勢フレーム、および診断を確認します。このページの小さなサンプルから始めてください |
+### ターミナル B にフィードバックが表示されない
 
-</section>
+ターミナル A でドライバーが引き続き実行されていることを確認してください。両方のターミナルで同じ SDK ディレクトリと、同じ `sim` または `real` プレフィックスを使用してください。`T701_HT_SIM_DOMAIN_ID` または `T701_HT_REAL_DOMAIN_ID` を設定した場合は、両方のターミナルで同じ設定が使用されていることを確認してください。
 
-</div>
+### 通信ボードが見つからない
+
+`dialout` の権限、ボードのシリアル番号、USB インターフェース番号を確認してください。`serial_binding.yaml` を編集した後は再ビルドし、USB を再接続した後はドライバーを再起動してください。
+
+### 最初のデモの後に動作が無効になる
+
+原点復帰を行うと動作が無効になります。対応するモードで `demo --mode enable` を実行する前に、フィードバックと周囲の空間を確認してください。まず `last_error` に表示されているエラーを解消してください。
+
+### RViz2 でフィンガーが動かない
+
+シングルアームのシミュレーションでは、デフォルトで固定フィンガーが使用されます。ドライバーを停止し、`gripper_model:=true` を指定して再起動してください。デュアルアームのシミュレーションと実機では、デフォルトで可動フィンガーが使用されます。

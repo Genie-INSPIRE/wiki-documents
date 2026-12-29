@@ -1501,6 +1501,15 @@ const sidebars = {
         },
         {
           type: 'category',
+          label: 'XIAO CH32X035',
+          items: [
+            { type: 'doc', id: 'Sensor/SeeedStudio_XIAO/SeeedStudio_XIAO_CH32X035/pt_xiao-ch32x035-getting-started', label: 'Primeiros passos com o Seeed Studio XIAO CH32X035' },
+            { type: 'doc', id: 'Sensor/SeeedStudio_XIAO/SeeedStudio_XIAO_CH32X035/pt_xiao-ch32x035-pin-multiplexing', label: 'Multiplexação de pinos com Seeed Studio XIAO CH32X035' },
+            { type: 'doc', id: 'Sensor/SeeedStudio_XIAO/SeeedStudio_XIAO_CH32X035/pt_xiao-ch32x035-platformio', label: 'XIAO CH32X035 com PlatformIO' },
+          ],
+        },
+        {
+          type: 'category',
           label: 'XIAO Debug Mate',
           collapsed: true,
           collapsible: true,
@@ -2257,10 +2266,14 @@ const sidebars = {
           collapsible: true,
           link: {
             type: 'doc',
-            id: 'Sensor/reSpeaker_clip/pt_respeaker_clip_getting_started',
+            id: 'Sensor/reSpeaker_clip/pt_respeaker_clip_hub',
           },
           items: [
-            'Sensor/reSpeaker_clip/pt_respeaker_clip_getting_started',
+            {
+              type: 'doc',
+              id: 'Sensor/reSpeaker_clip/pt_respeaker_clip_getting_started',
+              label: 'Introdução',
+            },
             'Sensor/reSpeaker_clip/pt_respeaker_clip_basic_sdk_guide',
             'Sensor/reSpeaker_clip/pt_respeaker_clip_rtc_streaming',
             'Sensor/reSpeaker_clip/pt_respeaker_clip_service_integration',
@@ -2321,6 +2334,7 @@ const sidebars = {
                 'Sensor/Sound_event_sensor/pt_sound_event_sensor_intro_ha',
                 'Sensor/reSpeaker_XVF3800_USB_4_Mic_Array/pt_respeaker_xvf_3800_ha',
                 'Sensor/ReSpeaker_Lite/Application/pt_respeaker_lite_ha',
+                'Sensor/reSpeaker_44mm/pt_respeaker_44mm_ha_ma',
               ],
             },
             {

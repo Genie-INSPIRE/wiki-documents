@@ -16,7 +16,7 @@ last_update:
   date: 07/04/2026
   author: ZhuYaohui
 createdAt: '2023-01-12'
-updatedAt: '2026-11-25'
+updatedAt: '2026-12-15'
 url: https://wiki.seeedstudio.com/robotics_page/
 ---
 
@@ -75,6 +75,9 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
         <a className="step-card" href="/rebot_arm_b601_rs_isaacsim/"><span className="step-index">6</span><div><b>reBot-RS with Isaac Sim</b></div></a>
         <a className="step-card" href="/rebot_arm_b601_rs_web_simulator_developer_guide/"><span className="step-index">7</span><div><b>reBot-RS Web Control System: Real Robot & MuJoCo</b></div></a>
         <a className="step-card" href="/wrc_demo_tutorial/"><span className="step-index">8</span><div><b>reBot-RS with Agent Claw</b></div></a>
+        <a className="step-card" href="/rebot_arm_b601_rs_ping_pong/"><span className="step-index">9</span><div><b>reBot-RS Ping-Pong</b></div></a>
+        <a className="step-card" href="/rebot_arm_b601_rs_parameter_identification/"><span className="step-index">10</span><div><b>reBot-RS Parameter Identification & Dynamics Control</b></div></a>
+        <a className="step-card" href="/rebot_arm_b601_rs_policyik/"><span className="step-index">11</span><div><b>reBot-RS Inverse Kinematics with PolicyIK</b></div></a>
       </div>
     </div>
     <div className="learning-group">
@@ -120,6 +123,9 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
         <a className="step-card" href="/rebot_arm_b601_dm_isaacsim/"><span className="step-index">4</span><div><b>reBot-DM with Isaac Sim</b></div></a>
         <a className="step-card" href="/rebot_arm_b601_dm_web_simulator_developer_guide/"><span className="step-index">5</span><div><b>reBot-DM Web Control System: Real Robot & MuJoCo</b></div></a>
         <a className="step-card" href="/rebot_b601_dm_holoscan_gravity_compensation/"><span className="step-index">6</span><div><b>reBot-DM Holoscan5 Gravity Compensation</b></div></a>
+        <a className="step-card" href="/rebot_arm_b601_dm_parameter_identification/"><span className="step-index">7</span><div><b>reBot-DM Parameter Identification & Dynamics Control</b></div></a>
+        <a className="step-card" href="/rebot_arm_b601_dm_policyik/"><span className="step-index">8</span><div><b>reBot-DM Inverse Kinematics with PolicyIK</b></div></a>
+        <a className="step-card" href="/rebot_arm_b601_dm_ping_pong/"><span className="step-index">9</span><div><b>reBot-DM Ping-Pong</b></div></a>
       </div>
     </div>
     <div className="learning-group">
@@ -152,11 +158,11 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
     <div className="learning-group">
       <h4>Quick Start &amp; SDK</h4>
       <div className="learning-steps">
-        <a className="step-card" href="/rebot_t701_ht_getting_started/"><span className="step-index" aria-hidden="true">→</span><b>Quick Start</b></a>
-        <a className="step-card" href="/rebot_t701_ht_control_mit/"><span className="step-index" aria-hidden="true">→</span><b>MIT Control SDK</b></a>
-        <a className="step-card" href="/rebot_t701_ht_pinocchio/"><span className="step-index" aria-hidden="true">→</span><b>Pinocchio</b></a>
-        <a className="step-card" href="/rebot_t701_ht_ros2/"><span className="step-index" aria-hidden="true">→</span><b>ROS 2 SDK</b></a>
-        <a className="step-card" href="/rebot_t701_ht_vr/"><span className="step-index" aria-hidden="true">→</span><b>VR Teleoperation</b></a>
+        <a className="step-card" href="/rebot_t701_ht_getting_started/"><span className="step-index">1</span><b>Quick Start</b></a>
+        <a className="step-card" href="/rebot_t701_ht_control_mit/"><span className="step-index">2</span><b>MIT Control SDK</b></a>
+        <a className="step-card" href="/rebot_t701_ht_pinocchio/"><span className="step-index">3</span><b>Pinocchio</b></a>
+        <a className="step-card" href="/rebot_t701_ht_ros2/"><span className="step-index">4</span><b>ROS 2 SDK</b></a>
+        <a className="step-card" href="/rebot_t701_ht_vr/"><span className="step-index">5</span><b>VR Teleoperation</b></a>
       </div>
     </div>
     <div className="learning-group">
@@ -339,6 +345,28 @@ import RoboticsQuote from '@site/src/components/robotics/RoboticsQuote';
   </section>
 
     </RotatingProductShowcase>
+  </section>
+
+  <section id="rebot-rs-navigation" className="section-block">
+    <div className="section-title-row">
+      <h2>reBot Documentation Map</h2>
+      <a href="https://welt-liu.github.io/rebot-rs-navigation/?lang=en" target="_blank" rel="noopener noreferrer">
+        Open the map in a new tab ↗
+      </a>
+    </div>
+    <iframe
+      src="https://welt-liu.github.io/rebot-rs-navigation/?lang=en&theme=auto"
+      title="reBot Interactive Documentation Map"
+      loading="lazy"
+      allowFullScreen
+      style={{
+        display: 'block',
+        width: '100%',
+        height: 'clamp(620px, 80vh, 820px)',
+        border: '1px solid var(--ifm-color-emphasis-300)',
+        borderRadius: '12px',
+      }}
+    />
   </section>
 
   <section id="actuators" className="section-block compact-section">
